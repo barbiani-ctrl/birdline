@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script src="ui.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BirdLine | Scegli categoria</title>
+<meta name="theme-color" content="#8B9EE8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BirdLine">
+<style>
+  :root{
+    --indigo:#2b2f77;
+    --indigo-strong:#3a3f9e;
+    --bg:#f4f5fb;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);
+    color:#1f2140;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:64px 16px 120px;
+  }
+  h1{
+    font-size:1.6rem;
+    margin:0 0 6px;
+    text-align:center;
+  }
+  p.subtitle{
+    color:#5a5d82;
+    margin:0 0 32px;
+    text-align:center;
+    max-width:520px;
+  }
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));
+    gap:20px;
+    width:100%;
+    max-width:1000px;
+  }
+  a.card{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    text-decoration:none;
+    color:#fff;
+    background:linear-gradient(160deg,var(--indigo),var(--indigo-strong));
+    border-radius:20px;
+    padding:32px 20px;
+    box-shadow:0 6px 18px rgba(43,47,119,.25);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  a.card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 10px 24px rgba(43,47,119,.35);
+  }
+  a.card.card-storico{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;gap:6px 14px;padding:22px 20px;
+    background:linear-gradient(120deg,#fff7e6,#ffe9c2);color:#5d3b00;border:2px solid #f0b54a;box-shadow:0 6px 18px rgba(200,140,30,.25);}
+  a.card.card-storico .desc{flex-basis:100%;}
+  a.card .emoji{
+    font-size:2.6rem;
+  }
+  a.card .title{
+    font-size:1.05rem;
+    font-weight:700;
+    text-align:center;
+  }
+  a.card .desc{
+    font-size:.8rem;
+    opacity:.85;
+    text-align:center;
+  }
+  .userbar{
+    display:flex;align-items:center;gap:10px;
+    font-size:.8rem;color:#5a5d82;margin-bottom:24px;min-height:30px;
+  }
+  .userbar button{
+    border:none;border-radius:10px;padding:7px 12px;cursor:pointer;
+    background:#2b2f77;color:#fff;font-weight:700;font-size:.78rem;
+  }
+  footer{
+    margin-top:40px;
+    font-size:.75rem;
+    color:#8b8ec2;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+  <h1>Gestione allevamento a mano</h1>
+  <div class="userbar" id="userbar"></div>
+
+  <div class="cards">
+    <a class="card" href="index-cani.html">
+      <span class="emoji">🐕</span>
+      <span class="title">Cani</span>
+      <span class="desc">Cuccioli e adulti: crescita, alimentazione e salute</span>
+    </a>
+    <a class="card" href="index-gatti.html">
+      <span class="emoji">🐈</span>
+      <span class="title">Gatti</span>
+      <span class="desc">Gattini e adulti: crescita, alimentazione e salute</span>
+    </a>
+    <a class="card" href="index-rettili.html">
+      <span class="emoji">🦎</span>
+      <span class="title">Rettili</span>
+      <span class="desc">Serpenti, sauri, gechi e tartarughe</span>
+    </a>
+    <a class="card" href="index-roditori.html">
+      <span class="emoji">🐹</span>
+      <span class="title">Roditori</span>
+      <span class="desc">Criceti, cavie, cincillà, ratti e scoiattoli</span>
+    </a>
+    <a class="card" href="index-volatili.html">
+      <span class="emoji">🐦</span>
+      <span class="title">Volatili</span>
+      <span class="desc">Allevamento a mano di uccelli e pulli</span>
+    </a>
+    <a class="card" href="index-pesci.html">
+      <span class="emoji">🐠</span>
+      <span class="title">Pesci</span>
+      <span class="desc">Acqua dolce e acqua marina, acquario e avannotti</span>
+    </a>
+    <a class="card" href="index-invertebrati.html">
+      <span class="emoji">🦂</span>
+      <span class="title">Invertebrati</span>
+      <span class="desc">Tarantole, scorpioni, insetti, gamberetti e lumache</span>
+    </a>
+    <a class="card card-storico" href="storico.html">
+      <span class="emoji">📚</span>
+      <span class="title">Storico generale</span>
+      <span class="desc">Tutti i tuoi animali di tutte le categorie, in un unico elenco</span>
+    </a>
+  </div>
+
+  <footer>BirdLine · La Voliera di Barbiani</footer>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+const supabase = createClient(
+  'https://fcsosjlbkcwuxicvqcxl.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZjc29zamxia2N3dXhpY3ZxY3hsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1NDgyNTMsImV4cCI6MjEwMTEyNDI1M30.OSqSjHjXDqyQoynWPjwZJNZoA5PQig6wVyhMo1f9jqU'
+);
+const SKIP_KEY = 'birdline_skip_auth';
+const bar = document.getElementById('userbar');
+
+const { data: { session } } = await supabase.auth.getSession();
+let skipped = false;
+try{ skipped = localStorage.getItem(SKIP_KEY) === '1'; }catch(_){}
+
+if (session){
+  bar.innerHTML = '<span>Accesso come <strong></strong></span><button type="button" id="btnLogout">Esci</button>';
+  bar.querySelector('strong').textContent = session.user.email;
+} else if (skipped){
+  bar.innerHTML = '<span>Senza account (dati solo su questo dispositivo)</span><button type="button" id="btnLogout">Accedi</button>';
+} else {
+  // non loggato e non ha scelto "salta": torna alla pagina di accesso
+  window.location.replace('index.html');
+}
+
+const btn = document.getElementById('btnLogout');
+if (btn) btn.addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  try{ localStorage.removeItem(SKIP_KEY); }catch(_){}
+  window.location.href = 'index.html';
+});
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+<script src="config.js"></script>
+<script src="paco.js" defer></script>
+</body>
+</html>

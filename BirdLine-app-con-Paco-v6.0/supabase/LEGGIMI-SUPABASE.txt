@@ -1,0 +1,52 @@
+BirdLine 6.0 — cosa attivare su Supabase (una volta sola)
+==========================================================
+
+L'app funziona anche senza questi passaggi:
+  - Paco risponde con le sue risposte già pronte (senza intelligenza artificiale);
+  - le notifiche arrivano quando l'app è aperta o in background,
+    ma NON quando è chiusa del tutto.
+
+Per avere Paco con l'AI e le notifiche anche ad app chiusa, segui i passi qui sotto.
+Serve la Supabase CLI sul computer:  npm install -g supabase
+Poi, nella cartella che contiene la cartella "supabase":
+
+  supabase login
+  supabase link --project-ref IL-TUO-PROGETTO
+  (IL-TUO-PROGETTO è la parte prima di .supabase.co nell'indirizzo del progetto)
+
+
+1) PACO CON INTELLIGENZA ARTIFICIALE
+------------------------------------
+a. Crea una chiave API su https://console.anthropic.com (Settings → API Keys).
+   Attenzione: l'uso è a pagamento, a consumo. Imposta un limite di spesa mensile
+   nella console (Settings → Limits).
+b. Salva la chiave come segreto (non va MAI messa nei file del sito):
+     supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
+c. Pubblica la funzione:
+     supabase functions deploy paco
+   Fatto: Paco userà l'AI da solo. Se l'AI non risponde, torna alle risposte pronte.
+
+   Modello usato: claude-opus-5-5 (il più capace). Per spendere meno puoi cambiare,
+   in supabase/functions/paco/index.ts, la riga  model: "claude-opus-5-5"
+   con  model: "claude-haiku-5-5"  e ripubblicare (punto c).
+
+
+2) NOTIFICHE SUL TELEFONO ANCHE AD APP CHIUSA
+---------------------------------------------
+a. Genera le chiavi VAPID (una volta sola):
+     npx web-push generate-vapid-keys
+   Otterrai una "Public Key" e una "Private Key".
+b. Copia la Public Key nel file config.js del sito, alla voce vapidPublicKey:
+     vapidPublicKey: 'BOx....'
+c. Salva i segreti (scegli tu una parola segreta per CRON_SECRET):
+     supabase secrets set VAPID_PUBLIC_KEY=BOx... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:tua@email.it CRON_SECRET=una-parola-segreta
+d. Pubblica la funzione di invio:
+     supabase functions deploy send-reminders --no-verify-jwt
+e. Su Supabase → Database → Extensions attiva  pg_cron  e  pg_net.
+f. Apri setup.sql, sostituisci IL-TUO-PROGETTO e LA-TUA-PAROLA-SEGRETA
+   (la stessa di CRON_SECRET), poi incollalo in Supabase → SQL Editor ed eseguilo.
+g. Ricarica config.js su Netlify.
+
+Dopo, nell'app: Calendario → "Attiva notifiche". Sull'iPhone le notifiche
+funzionano solo se BirdLine è aggiunta alla schermata Home (Condividi →
+Aggiungi a Home) e aperta da lì.

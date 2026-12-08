@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script src="ui.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BirdLine | Storico generale</title>
+<meta name="theme-color" content="#8B9EE8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BirdLine">
+<style>
+  :root{--indigo:#2b2f77;--indigo-deep:#5C6FC2;--bg:#f4f5fb;--card:#fff;--text:#2f3150;--light:#7a7f9e;--border:rgba(139,158,232,.25);}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:64px 16px 110px;}
+  .wrap{max-width:900px;margin:0 auto;}
+  h1{font-size:1.45rem;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .sub{color:var(--light);margin:0 0 18px;font-size:.88rem;}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .tools input{flex:1;min-width:200px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--border);font-size:16px;background:#fff;}
+  .tools select{padding:10px 12px;border-radius:12px;border:1.5px solid var(--border);font-size:15px;background:#fff;}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+  .chip{border:1.5px solid var(--border);background:#fff;color:var(--indigo);border-radius:999px;padding:6px 11px;font-size:.8rem;font-weight:700;cursor:pointer;}
+  .chip.on{background:var(--indigo);border-color:var(--indigo);color:#fff;}
+  .chip .n{opacity:.7;font-weight:600;margin-left:3px;}
+  .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:18px;}
+  .stat{background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px 12px;}
+  .stat b{display:block;font-size:1.3rem;color:var(--indigo);} .stat span{font-size:.75rem;color:var(--light);}
+  .list{display:flex;flex-direction:column;gap:10px;}
+  .item{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+  .head{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;}
+  .head:hover{background:rgba(139,158,232,.06);}
+  .ph{width:44px;height:44px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:rgba(139,158,232,.12);overflow:hidden;}
+  .ph img{width:100%;height:100%;object-fit:cover;}
+  .main{flex:1;min-width:0;}
+  .name{font-weight:800;color:var(--indigo);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .meta{font-size:.78rem;color:var(--light);margin-top:2px;overflow:hidden;text-overflow:ellipsis;}
+  .badge{font-size:.64rem;font-weight:800;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.3px;background:rgba(139,158,232,.18);color:var(--indigo-deep);}
+  .badge.out{background:rgba(129,199,132,.25);color:#295234;}
+  .cat{font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:20px;background:#fff3dc;color:#7a4b00;white-space:nowrap;}
+  .chev{color:var(--light);font-size:.8rem;flex-shrink:0;}
+  .det{display:none;padding:4px 14px 14px;border-top:1px solid var(--border);font-size:.86rem;}
+  .item.open .det{display:block;}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(139,158,232,.12);flex-wrap:wrap;}
+  .row:last-of-type{border-bottom:none;}
+  .row .k{color:var(--light);font-weight:700;font-size:.8rem;} .row .v{font-weight:700;text-align:right;}
+  .log{margin-top:8px;} .log h4{margin:8px 0 4px;font-size:.8rem;color:var(--indigo-deep);}
+  .log div{font-size:.8rem;background:rgba(139,158,232,.07);border-radius:8px;padding:5px 8px;margin-bottom:4px;}
+  .open-btn{display:inline-block;margin-top:10px;background:var(--indigo);color:#fff;text-decoration:none;font-weight:800;font-size:.82rem;padding:9px 14px;border-radius:10px;}
+  .empty{text-align:center;color:var(--light);padding:40px 16px;background:#fff;border-radius:16px;border:1px dashed var(--border);}
+  .empty .e{font-size:2.2rem;display:block;margin-bottom:8px;}
+  .note{font-size:.75rem;color:var(--light);text-align:center;margin-top:20px;}
+  #backHomeBtn{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#2b2f77;color:#fff;text-decoration:none;font-size:20px;box-shadow:0 4px 12px rgba(43,47,119,.35);}
+</style>
+</head>
+<body>
+<a href="hub.html" id="backHomeBtn" title="Torna alla scelta delle categorie">←</a>
+<div class="wrap">
+  <h1>📚 Storico generale</h1>
+  <p class="sub">Tutti gli animali salvati in tutte le categorie. Tocca un animale per i dettagli o per aprirlo nella sua categoria.</p>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tools">
+    <input type="search" id="q" placeholder="🔍 Cerca per nome, specie o razza..." autocomplete="off">
+    <select id="stato" aria-label="Stato">
+      <option value="all">Tutti</option>
+      <option value="in">In struttura</option>
+      <option value="out">Non più in struttura</option>
+    </select>
+    <select id="ord" aria-label="Ordina">
+      <option value="new">Più recenti</option>
+      <option value="old">Meno recenti</option>
+      <option value="az">Nome A-Z</option>
+    </select>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="list" id="list"><div class="empty"><span class="e">⏳</span>Caricamento...</div></div>
+  <p class="note" id="src"></p>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+const CFG = window.BL_CONFIG || {};
+let supabase = null;
+try { supabase = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); window.supabase = supabase; } catch (e) {}
+
+const CATS = [
+  { key: 'cani',         title: 'Cani',         emoji: '🐕', page: 'index-cani.html',         legacy: 'cani_gatti',       tipo: 'adulto' },
+  { key: 'gatti',        title: 'Gatti',        emoji: '🐈', page: 'index-gatti.html',        legacy: 'cani_gatti',       tipo: 'pullo' },
+  { key: 'rettili',      title: 'Rettili',      emoji: '🦎', page: 'index-rettili.html',      legacy: 'rettili_roditori', tipo: 'adulto' },
+  { key: 'roditori',     title: 'Roditori',     emoji: '🐹', page: 'index-roditori.html',     legacy: 'rettili_roditori', tipo: 'pullo' },
+  { key: 'volatili',     title: 'Volatili',     emoji: '🐦', page: 'index-volatili.html' },
+  { key: 'pesci',        title: 'Pesci',        emoji: '🐠', page: 'index-pesci.html' },
+  { key: 'invertebrati', title: 'Invertebrati', emoji: '🦂', page: 'index-invertebrati.html' }
+];
+const TIPO = {
+  volatili: { adulto: 'Adulto', pullo: 'Pullo' },
+  pesci: { adulto: 'Acqua dolce', pullo: 'Acqua marina' },
+  invertebrati: { adulto: 'Insetto / aracnide', pullo: 'Crostaceo / mollusco' }
+};
+
+function readLocal(k) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+function onlyTipo(p, tipo) { return p ? (p.history || []).filter(h => (h.tipo || 'adulto') === tipo) : []; }
+
+async function loadCloud() {
+  if (!supabase) return null;
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return null;
+    const { data } = await supabase.from('user_data').select('content').eq('user_id', session.user.id).maybeSingle();
+    return data && data.content && data.content.__multiApp ? data.content : null;
+  } catch (e) { return null; }
+}
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function fmtD(ts) { const d = new Date(ts); return isNaN(d) ? '' : d.toLocaleDateString('it-IT'); }
+function fmtDS(s) { if (!s) return ''; const p = String(s).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : s; }
+function age(s) {
+  if (!s) return '';
+  const b = new Date(s), n = new Date(); if (isNaN(b)) return '';
+  let m = (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth(); if (n.getDate() < b.getDate()) m--;
+  if (m < 0) return ''; if (m < 1) return Math.max(0, Math.floor((n - b) / 864e5)) + ' giorni';
+  return m < 24 ? m + (m === 1 ? ' mese' : ' mesi') : Math.floor(m / 12) + ' anni';
+}
+
+let ALL = [], filter = 'all', fromCloud = false;
+
+async function load() {
+  const cloud = await loadCloud();
+  ALL = [];
+  for (const c of CATS) {
+    let p = readLocal('nido_allevamento_v2_' + c.key);
+    let hist = p ? (p.history || []) : null;
+    if (!hist && cloud && cloud[c.key]) { hist = cloud[c.key].history || []; fromCloud = true; }
+    if (!hist && c.legacy) {
+      const lp = readLocal('nido_allevamento_v2_' + c.legacy) || (cloud ? cloud[c.legacy] : null);
+      if (lp) hist = onlyTipo(lp, c.tipo);
+    }
+    (hist || []).forEach(h => ALL.push({ ...h, _cat: c }));
+  }
+  renderChips(); render();
+  document.getElementById('src').textContent = fromCloud
+    ? 'Alcuni dati provengono dal tuo account sul cloud. Per modificare un animale aprilo nella sua categoria.'
+    : 'Per modificare un animale aprilo nella sua categoria.';
+}
+
+function renderChips() {
+  const cnt = k => ALL.filter(a => k === 'all' || a._cat.key === k).length;
+  const ch = [{ key: 'all', title: 'Tutte', emoji: '🗂️' }].concat(CATS);
+  document.getElementById('chips').innerHTML = ch.map(c =>
+    `<button type="button" class="chip${filter === c.key ? ' on' : ''}" data-k="${c.key}">${c.emoji} ${c.title}<span class="n">${cnt(c.key)}</span></button>`).join('');
+  document.querySelectorAll('.chip').forEach(b => b.onclick = () => { filter = b.dataset.k; renderChips(); render(); });
+  const tot = ALL.length, inS = ALL.filter(a => !a.venduto).length;
+  const cats = new Set(ALL.map(a => a._cat.key)).size;
+  document.getElementById('stats').innerHTML =
+    `<div class="stat"><b>${tot}</b><span>animali salvati</span></div>` +
+    `<div class="stat"><b>${inS}</b><span>in struttura</span></div>` +
+    `<div class="stat"><b>${tot - inS}</b><span>non più in struttura</span></div>` +
+    `<div class="stat"><b>${cats}</b><span>categorie usate</span></div>`;
+}
+
+function render() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const st = document.getElementById('stato').value, ord = document.getElementById('ord').value;
+  let list = ALL.filter(a => (filter === 'all' || a._cat.key === filter)
+    && (st === 'all' || (st === 'in' ? !a.venduto : !!a.venduto))
+    && (!q || [a.label, a.nome, a.species, a._cat.title, a.note].join(' ').toLowerCase().includes(q)));
+  list.sort((a, b) => ord === 'az' ? String(a.label || '').localeCompare(String(b.label || ''), 'it')
+    : ord === 'old' ? (a.createdAt || 0) - (b.createdAt || 0) : (b.createdAt || 0) - (a.createdAt || 0));
+  const el = document.getElementById('list');
+  if (!ALL.length) { el.innerHTML = '<div class="empty"><span class="e">📭</span>Non hai ancora salvato nessun animale.<br>Apri una categoria, genera le schede e premi "Salva dati".</div>'; return; }
+  if (!list.length) { el.innerHTML = '<div class="empty"><span class="e">🔎</span>Nessun animale trovato con questi filtri.</div>'; return; }
+  el.innerHTML = list.map((a, i) => {
+    const peso = a.pesoLog && a.pesoLog.length ? a.pesoLog[a.pesoLog.length - 1].value : '';
+    const tipo = TIPO[a._cat.key] ? TIPO[a._cat.key][a.tipo || 'adulto'] : '';
+    const rows = [
+      ['Categoria', a._cat.emoji + ' ' + a._cat.title + (tipo ? ' · ' + tipo : '')],
+      ['Specie / razza', a.species], ['Data di nascita', a.dataNascita ? fmtDS(a.dataNascita) + (age(a.dataNascita) ? ' (' + age(a.dataNascita) + ')' : '') : ''],
+      ['Genere', a.genere], ['Ultimo peso', peso], ['Salvato il', fmtD(a.createdAt)], ['Note', a.note]
+    ].concat((a.extraInfo || []).map(x => ['📌 ' + x.label, x.value])).filter(r => r[1]);
+    const pesi = (a.pesoLog || []).slice(-8).reverse().map(p => `<div>⚖️ ${esc(p.value)} · ${fmtD(p.ts)}</div>`).join('');
+    const pasti = (a.pastiLog || []).slice(-8).reverse().map(p => `<div>🍼 ${esc(p.ml)} ml · ${esc(p.orario || '')} ${p.date ? '· ' + esc(fmtDS(p.date)) : ''}${p.temp ? ' · ' + esc(p.temp) + '°C' : ''}</div>`).join('');
+    return `<div class="item" data-i="${i}">
+      <div class="head">
+        <div class="ph">${a.photo ? `<img src="${esc(a.photo)}" alt="">` : a._cat.emoji}</div>
+        <div class="main">
+          <div class="name">${esc(a.label || a.nome || 'Senza nome')} <span class="badge${a.venduto ? ' out' : ''}">${a.venduto ? 'Non più in struttura' : 'In struttura'}</span></div>
+          <div class="meta">${esc(a.species || '')}${peso ? ' · ' + esc(peso) : ''}</div>
+        </div>
+        <span class="cat">${a._cat.emoji} ${a._cat.title}</span>
+        <span class="chev">▾</span>
+      </div>
+      <div class="det">
+        ${rows.map(r => `<div class="row"><span class="k">${esc(r[0])}</span><span class="v">${esc(r[1])}</span></div>`).join('')}
+        ${pesi ? `<div class="log"><h4>Pesi (ultimi)</h4>${pesi}</div>` : ''}
+        ${pasti ? `<div class="log"><h4>Pasti (ultimi)</h4>${pasti}</div>` : ''}
+        <a class="open-btn" href="${a._cat.page}">Apri in ${a._cat.title} →</a>
+      </div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('.head').forEach(h => h.onclick = () => h.parentNode.classList.toggle('open'));
+}
+
+['q', 'stato', 'ord'].forEach(id => document.getElementById(id).addEventListener('input', render));
+load();
+</script>
+<script>
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+<script src="config.js"></script>
+<script src="paco.js" defer></script>
+</body>
+</html>

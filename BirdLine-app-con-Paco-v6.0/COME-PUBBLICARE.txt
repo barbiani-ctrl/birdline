@@ -1,0 +1,61 @@
+﻿BIRDLINE - COME TRASFORMARLA IN APP
+
+1) METTERLA ONLINE (gratis, con HTTPS)
+   - Vai su https://app.netlify.com/drop
+   - Trascina dentro questa cartella (tutti i file insieme, NON lo zip chiuso)
+   - Netlify ti dà un indirizzo tipo https://nome-a-caso.netlify.app
+     (puoi cambiarlo in Site settings -> Change site name)
+
+2) SUPABASE (una volta sola)
+   - Dashboard Supabase -> Authentication -> URL Configuration
+   - Site URL: metti l'indirizzo Netlify (es. https://birdline.netlify.app)
+   - Così il link nell'email di conferma della registrazione porta alla tua app
+   - Nella stessa pagina, in "Redirect URLs" premi "Add URL" e aggiungi
+     l'indirizzo Netlify seguito da /** (es. https://birdline.netlify.app/**)
+     Serve per "Password dimenticata?": senza questo il link dell'email
+     non riporta all'app per scegliere la nuova password.
+   - (facoltativo) Authentication -> Emails -> "Reset Password": puoi tradurre
+     in italiano il testo dell'email di recupero.
+
+3) INSTALLARLA SUL TELEFONO
+   - Android (Chrome): apri l'indirizzo -> menu (3 puntini) -> "Installa app"
+   - iPhone (Safari): apri l'indirizzo -> Condividi -> "Aggiungi alla schermata Home"
+   - Oppure: ingranaggio in alto a destra -> "Installa app" -> "Installa BirdLine"
+
+3b) INSTALLARLA SUL PC (Windows o Mac)
+   - Apri l'indirizzo Netlify con Google Chrome o Microsoft Edge
+   - Metodo facile: ingranaggio in alto a destra -> "Installa app" -> "Installa BirdLine"
+     -> conferma con "Installa"
+   - In alternativa: nella barra degli indirizzi, a destra, clicca l'icona
+     del monitor con la freccia (Chrome) o il quadratino con il "+" (Edge)
+     -> "Installa"
+   - BirdLine compare nel menu Start (e, se vuoi, sulla barra delle applicazioni:
+     tasto destro sull'icona -> "Aggiungi alla barra delle applicazioni")
+   - Si apre in una sua finestra, senza barra del browser, come un programma
+   - Dati: con lo stesso account vedi gli stessi dati su PC e telefono.
+     Senza account i dati restano solo su quel dispositivo
+     (Impostazioni -> Esporta dati ne salva una copia in un file).
+   - Per disinstallarla: apri BirdLine -> menu ⋮ in alto -> "Disinstalla"
+
+4) METTERLA SUL PLAY STORE (facoltativo)
+   - Vai su https://www.pwabuilder.com e incolla l'indirizzo Netlify
+   - Scegli "Android" -> scarichi il pacchetto (.aab) da caricare su Google Play Console
+   - Serve un account sviluppatore Google (25 dollari, una volta sola)
+
+QUANDO MODIFICHI L'APP
+   - Ricarica la cartella su Netlify (Deploys -> trascina di nuovo)
+   - In sw.js cambia il numero in CACHE = 'birdline-v7' (poi v8, ecc.)
+     così i telefoni scaricano subito la versione nuova
+   - Carica SEMPRE tutta la cartella, compresi:
+       ui.js, config.js, app-common.js, migrate.js, paco.js,
+       le cartelle img/, icons/ e lang/
+     senza questi file non funzionano impostazioni, calendario, Paco e traduzioni
+   - La cartella supabase/ NON serve su Netlify (si può caricare, non dà fastidio):
+     contiene Paco con l'AI e le notifiche ad app chiusa, vedi
+     supabase/LEGGIMI-SUPABASE.txt
+
+NOVITÀ DELLA VERSIONE 6.0
+   - Le app "Cani e Gatti" e "Rettili e Roditori" sono ora divise in Cani, Gatti,
+     Rettili e Roditori, più le nuove Pesci e Invertebrati. La prima volta che
+     apri una nuova categoria, i tuoi animali vengono copiati in automatico
+     dalla vecchia app (i vecchi indirizzi portano alla scelta delle categorie).

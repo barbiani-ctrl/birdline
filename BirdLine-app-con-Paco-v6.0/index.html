@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script src="ui.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accesso | Gestione Allevamento</title>
+<meta name="theme-color" content="#8B9EE8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BirdLine">
+<style>
+:root{
+  --c-red:#ee5f5a; --c-indigo:#6b81da; --red-deep:#d75a56;
+  --indigo-05:rgba(139,158,232,0.06); --indigo-08:rgba(139,158,232,0.10); --red-08:rgba(243,165,163,0.11);
+  --indigo-strong:rgba(139,158,232,0.38); --indigo-deep:#5C6FC2;
+  --card:#FFFFFF; --text:#3A3550; --text-light:#8891A8; --border:rgba(139,158,232,0.20);
+  --green-deep:#4C8C55; --shadow:0 2px 10px rgba(139,158,232,0.10); --shadow-lg:0 10px 30px rgba(139,158,232,0.20);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);min-height:100vh;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(circle at 20% 20%,var(--indigo-08) 0%,transparent 50%),radial-gradient(circle at 80% 80%,var(--red-08) 0%,transparent 50%),#fff;}
+button{font-family:inherit;cursor:pointer;border:none;}
+input{font-family:inherit;}
+
+/* splash d'entrata */
+#splashScreen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 20% 20%,var(--indigo-08) 0%,transparent 50%),radial-gradient(circle at 80% 80%,var(--red-08) 0%,transparent 50%),#fff;
+  transition:opacity .5s ease,visibility .5s ease;}
+#splashScreen.hide{opacity:0;visibility:hidden;pointer-events:none;}
+#splashScreen img{width:min(60vw,260px);height:auto;animation:pulse 1.6s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.045);}}
+
+.card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:32px 28px 28px;box-shadow:var(--shadow-lg);}
+.logo{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:22px;text-align:center;font-size:.85rem;color:var(--text-light);}
+.logo img.main{height:52px;width:auto;}
+.logo img.voliera{width:220px;max-width:80%;height:auto;margin-top:6px;}
+.tabs{display:flex;gap:6px;background:var(--indigo-08);padding:5px;border-radius:14px;margin-bottom:20px;}
+.tab{flex:1;padding:9px 10px;border-radius:10px;background:transparent;color:var(--indigo-deep);font-weight:700;font-size:.88rem;transition:all .2s;}
+.tab.active{background:var(--c-indigo);color:#fff;box-shadow:var(--shadow);}
+form{display:flex;flex-direction:column;gap:14px;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:.78rem;font-weight:700;color:var(--text-light);}
+.field input{width:100%;padding:11px 13px;border-radius:10px;border:1.5px solid var(--border);font-size:.92rem;background:var(--indigo-05);}
+.field input:focus{outline:none;border-color:var(--indigo-strong);}
+.btn{margin-top:4px;padding:12px 14px;border-radius:12px;font-weight:800;font-size:.92rem;background:var(--c-indigo);color:#fff;box-shadow:var(--shadow);}
+.btn:disabled{opacity:.6;cursor:wait;}
+.msg{font-size:.82rem;font-weight:700;text-align:center;min-height:1.1em;margin-top:4px;}
+.msg.error{color:var(--red-deep);} .msg.success{color:var(--green-deep);}
+.skip-box{margin-top:22px;padding-top:18px;border-top:1px dashed var(--border);text-align:center;}
+.skip-btn{width:100%;padding:12px 14px;border-radius:12px;font-weight:800;font-size:.9rem;background:var(--c-red);color:#fff;box-shadow:0 4px 14px rgba(243,165,163,0.45);}
+.skip-note{margin-top:10px;font-size:.75rem;color:var(--text-light);line-height:1.4;}
+.link-btn{background:transparent;color:var(--indigo-deep);font-weight:700;font-size:.82rem;padding:4px;text-decoration:underline;align-self:center;}
+.hint{font-size:.82rem;color:var(--text-light);line-height:1.45;text-align:center;}
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<div id="splashScreen"><img src="img/birdline-logo.png" alt="BirdLine"></div>
+
+<div class="card">
+  <div class="logo">
+    <img class="main" src="img/birdline-logo.png" alt="BirdLine">
+    <span>Gestione dell'allevamento zootecnico</span>
+    <span>Realizzato da:</span>
+    <img class="voliera" src="img/voliera-logo.png" alt="La Voliera">
+  </div>
+
+  <div class="tabs" id="authTabs">
+    <button type="button" class="tab active" id="tab-login">Accedi</button>
+    <button type="button" class="tab" id="tab-signup">Registrati</button>
+  </div>
+
+  <form id="authForm">
+    <p class="hint hidden" id="authHint"></p>
+    <div class="field" id="field-email">
+      <label for="auth-email">Email</label>
+      <input type="email" id="auth-email" placeholder="latua@email.com" autocomplete="email" required>
+    </div>
+    <div class="field" id="field-password">
+      <label for="auth-password" id="label-password">Password</label>
+      <input type="password" id="auth-password" placeholder="********" autocomplete="current-password" required>
+    </div>
+    <div class="field hidden" id="field-password2">
+      <label for="auth-password2">Ripeti la nuova password</label>
+      <input type="password" id="auth-password2" placeholder="********" autocomplete="new-password">
+    </div>
+    <button type="submit" class="btn" id="authSubmit">Accedi</button>
+    <button type="button" class="link-btn" id="forgotBtn">Password dimenticata?</button>
+    <button type="button" class="link-btn hidden" id="backLoginBtn">← Torna all'accesso</button>
+    <div class="msg" id="authMsg"></div>
+  </form>
+
+  <div class="skip-box" id="skipBox">
+    <button type="button" class="skip-btn" id="authSkip">Salta e continua senza account</button>
+    <p class="skip-note">⚠️ Senza un account i dati resteranno solo su questo dispositivo/browser e non verranno salvati sul cloud: se cambi telefono o cancelli i dati del browser li perderai.</p>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+// arrivo dal link "reimposta password" ricevuto via email (va letto prima che Supabase pulisca l'indirizzo)
+const URL_PARAMS = new URLSearchParams(location.search);
+const URL_HASH = new URLSearchParams(location.hash.replace(/^#/, ''));
+const FROM_RECOVERY_LINK = URL_PARAMS.get('nuovapw') === '1' || URL_HASH.get('type') === 'recovery';
+const RECOVERY_LINK_ERROR = URL_HASH.get('error_code') || URL_PARAMS.get('error_code');
+const OPEN_FORGOT = URL_PARAMS.get('recupero') === '1';
+
+const SUPABASE_URL = 'https://fcsosjlbkcwuxicvqcxl.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZjc29zamxia2N3dXhpY3ZxY3hsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1NDgyNTMsImV4cCI6MjEwMTEyNDI1M30.OSqSjHjXDqyQoynWPjwZJNZoA5PQig6wVyhMo1f9jqU';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const SKIP_KEY = 'birdline_skip_auth';   // stessa chiave usata dalle tre app
+const HUB = 'hub.html';
+
+const form = document.getElementById('authForm');
+const submit = document.getElementById('authSubmit');
+const msg = document.getElementById('authMsg');
+const tabLogin = document.getElementById('tab-login');
+const tabSignup = document.getElementById('tab-signup');
+const emailInput = document.getElementById('auth-email');
+const passInput = document.getElementById('auth-password');
+const pass2Input = document.getElementById('auth-password2');
+const hint = document.getElementById('authHint');
+let mode = 'login';   // 'login' | 'signup' | 'forgot' (chiedi il link) | 'newpass' (scegli la nuova password)
+
+function show(id, yes){ document.getElementById(id).classList.toggle('hidden', !yes); }
+
+function setMode(m){
+  mode = m;
+  tabLogin.classList.toggle('active', m === 'login');
+  tabSignup.classList.toggle('active', m === 'signup');
+  show('authTabs', m === 'login' || m === 'signup');
+  show('skipBox', m !== 'newpass');
+  show('field-email', m !== 'newpass');
+  show('field-password', m !== 'forgot');
+  show('field-password2', m === 'newpass');
+  show('forgotBtn', m === 'login');
+  show('backLoginBtn', m === 'forgot');
+  emailInput.required = m !== 'newpass';
+  passInput.required = m !== 'forgot';
+  pass2Input.required = m === 'newpass';
+  document.getElementById('label-password').textContent = m === 'newpass' ? 'Nuova password' : 'Password';
+  passInput.autocomplete = m === 'login' ? 'current-password' : 'new-password';
+  passInput.value = ''; pass2Input.value = '';
+  submit.textContent = { login:'Accedi', signup:'Registrati', forgot:'Invia link di recupero', newpass:'Salva nuova password' }[m];
+  hint.textContent = m === 'forgot'
+    ? 'Scrivi l\'email del tuo account: ti mandiamo un link per scegliere una nuova password.'
+    : m === 'newpass' ? 'Scegli la nuova password (almeno 6 caratteri).' : '';
+  show('authHint', m === 'forgot' || m === 'newpass');
+  msg.textContent = ''; msg.className = 'msg';
+}
+tabLogin.addEventListener('click', () => setMode('login'));
+tabSignup.addEventListener('click', () => setMode('signup'));
+document.getElementById('forgotBtn').addEventListener('click', () => setMode('forgot'));
+document.getElementById('backLoginBtn').addEventListener('click', () => setMode('login'));
+
+function setMsg(text, kind){ msg.textContent = text; msg.className = 'msg ' + (kind || ''); }
+
+// pagina a cui riporta il link dell'email (stessa cartella di questa pagina)
+function recoveryRedirectUrl(){
+  return location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html?nuovapw=1';
+}
+
+function traduci(error){
+  const t = (error && error.message ? error.message : '').toLowerCase();
+  if (t.includes('email rate limit exceeded')) return 'hai richiesto troppe email in poco tempo. Attendi qualche minuto prima di riprovare.';
+  if (t.includes('for security purposes')) return 'per sicurezza devi attendere qualche secondo prima di richiedere un altro link.';
+  if (t.includes('should be different')) return 'la nuova password deve essere diversa da quella vecchia.';
+  if (t.includes('at least 6 characters') || t.includes('password should be')) return 'la password deve avere almeno 6 caratteri.';
+  if (t.includes('auth session missing') || t.includes('session')) return 'il link non è più valido. Richiedi un nuovo link di recupero.';
+  if (t.includes('email not confirmed')) return 'devi prima confermare la tua email. Controlla la posta (anche lo spam) e clicca sul link ricevuto.';
+  if (t.includes('invalid login credentials')) return 'email o password non corrette, oppure l\'account non è ancora stato confermato via email.';
+  if (t.includes('user already registered')) return 'esiste già un account con questa email. Prova ad accedere invece di registrarti.';
+  return error.message;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = emailInput.value.trim();
+  const password = passInput.value;
+
+  // 1) richiesta del link di recupero
+  if (mode === 'forgot'){
+    if (!email){ setMsg('Inserisci la tua email.', 'error'); return; }
+    submit.disabled = true; setMsg('');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: recoveryRedirectUrl() });
+    submit.disabled = false;
+    if (error){ setMsg('Errore: ' + traduci(error), 'error'); return; }
+    setMsg('Fatto! Se l\'email è registrata riceverai un link per reimpostare la password. Controlla anche lo spam.', 'success');
+    return;
+  }
+
+  // 2) salvataggio della nuova password (dopo aver aperto il link dell'email)
+  if (mode === 'newpass'){
+    if (password.length < 6){ setMsg('La password deve avere almeno 6 caratteri.', 'error'); return; }
+    if (password !== pass2Input.value){ setMsg('Le due password non coincidono.', 'error'); return; }
+    submit.disabled = true; setMsg('');
+    const { error } = await supabase.auth.updateUser({ password });
+    submit.disabled = false;
+    if (error){ setMsg('Errore: ' + traduci(error), 'error'); return; }
+    setMsg('Password aggiornata! Ti porto all\'app…', 'success');
+    try{ localStorage.removeItem(SKIP_KEY); }catch(_){}
+    setTimeout(() => { window.location.href = HUB; }, 1500);
+    return;
+  }
+
+  if (!email || !password){ msg.textContent = 'Inserisci email e password.'; msg.className = 'msg error'; return; }
+
+  submit.disabled = true; msg.textContent = ''; msg.className = 'msg';
+  const { data, error } = mode === 'signup'
+    ? await supabase.auth.signUp({ email, password })
+    : await supabase.auth.signInWithPassword({ email, password });
+  submit.disabled = false;
+
+  if (error){
+    msg.textContent = (mode === 'signup' ? 'Errore registrazione: ' : 'Errore di login: ') + traduci(error);
+    msg.className = 'msg error';
+    return;
+  }
+  if (mode === 'signup' && data && !data.session){
+    msg.textContent = 'Registrazione avvenuta! Controlla la tua email (anche lo spam) e clicca sul link di conferma, poi accedi.';
+    msg.className = 'msg success';
+    setMode('login');
+    return;
+  }
+  try{ localStorage.removeItem(SKIP_KEY); }catch(_){}
+  window.location.href = HUB;
+});
+
+document.getElementById('authSkip').addEventListener('click', () => {
+  try{ localStorage.setItem(SKIP_KEY, '1'); }catch(_){}
+  window.location.href = HUB;
+});
+
+// arrivo dal link di recupero: Supabase segnala l'evento PASSWORD_RECOVERY
+let recovering = FROM_RECOVERY_LINK && !RECOVERY_LINK_ERROR;
+supabase.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY'){ recovering = true; setMode('newpass'); }
+});
+
+const hideSplash = () => setTimeout(() => document.getElementById('splashScreen').classList.add('hide'), 1200);
+const { data: { session } } = await supabase.auth.getSession();
+
+if (RECOVERY_LINK_ERROR){
+  // link scaduto o già usato
+  setMode('forgot');
+  setMsg('Il link di recupero è scaduto o è già stato usato. Richiedine uno nuovo.', 'error');
+  history.replaceState(null, '', location.pathname);
+  hideSplash();
+} else if (recovering && session){
+  setMode('newpass');
+  history.replaceState(null, '', location.pathname);
+  hideSplash();
+} else if (recovering && !session){
+  setMode('forgot');
+  setMsg('Il link non è più valido. Richiedi un nuovo link di recupero.', 'error');
+  hideSplash();
+} else if (session){
+  // già loggato (sessione salvata): vai direttamente alla scelta categoria
+  window.location.replace(HUB);
+} else {
+  if (OPEN_FORGOT) setMode('forgot');
+  hideSplash();
+}
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+<script src="config.js"></script>
+<script src="paco.js" defer></script>
+</body>
+</html>

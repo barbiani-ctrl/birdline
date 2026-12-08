@@ -1,0 +1,3082 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script src="ui.js"></script>
+<script>window.BL_VARIANT = {"key": "invertebrati", "legacy": null, "tipo": null, "copyCalendar": false, "title": "Invertebrati", "emoji": "🦂"};</script>
+<script src="migrate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BirdLine | Invertebrati</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BirdLine">
+<meta name="theme-color" content="#8B9EE8">
+<link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="img/favicon-512.png">
+<link rel="apple-touch-icon" href="img/apple-touch.png">
+<style>
+:root{
+  /* ---- palette pastello richiesta: bianco + (blu/lavanda) +  (corallo) ---- */
+  --c-red:#ee5f5a;
+  --c-indigo:#6b81da;
+  --c-white:#FFFFFF;
+
+  --red-05: rgba(243,165,163,0.07);
+  --red-08: rgba(243,165,163,0.11);
+  --red:      rgba(243,165,163,0.20);
+  --red-strong: rgba(243,165,163,0.45);
+  --red-deep: #d75a56;
+
+  --indigo-05: rgba(139,158,232,0.06);
+  --indigo-08: rgba(139,158,232,0.10);
+  --indigo:      rgba(139,158,232,0.18);
+  --indigo-strong: rgba(139,158,232,0.38);
+  --indigo-deep: #5C6FC2;
+
+  --bg:#FFFFFF;
+  --card:#FFFFFF;
+  --text:#3A3550;
+  --text-light:#8891A8;
+  --border: rgba(139,158,232,0.20);
+  --green: rgba(129,199,132,0.22);
+  --green-strong: rgba(129,199,132,0.45);
+  --green-deep: #4C8C55;
+  --shadow: 0 2px 10px rgba(139,158,232,0.10);
+  --shadow-lg: 0 10px 30px rgba(139,158,232,0.20);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+  background:
+    radial-gradient(circle at 10% 0%, var(--indigo-08) 0%, transparent 45%),
+    radial-gradient(circle at 90% 0%, var(--red-08) 0%, transparent 40%),
+    var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding-bottom:60px;
+  -webkit-text-size-adjust:100%;
+}
+h1,h2,h3{margin:0;}
+button{font-family:inherit;cursor:pointer;border:none;}
+input,select{font-family:inherit;}
+
+/* ---------- SPLASH SCREEN (logo d'entrata) ---------- */
+#splashScreen{
+  position:fixed;inset:0;z-index:9999;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(circle at 20% 20%, var(--indigo-08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, var(--red-08) 0%, transparent 50%),
+    #FFFFFF;
+  transition:opacity .5s ease, visibility .5s ease;
+}
+#splashScreen.hide{opacity:0;visibility:hidden;pointer-events:none;}
+#splashScreen img{
+  width:min(60vw,260px);height:auto;
+  animation:splashPulse 1.6s ease-in-out infinite;
+}
+@keyframes splashPulse{
+  0%,100%{transform:scale(1);}
+  50%{transform:scale(1.045);}
+}
+
+/* ---------- AUTH GATE (login/registrazione d'ingresso) ---------- */
+#authGate{
+  position:fixed;inset:0;z-index:9998;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  background:#FFFFFF;
+  transition:opacity .35s ease, visibility .35s ease;
+}
+#authGate.hide{opacity:0;visibility:hidden;pointer-events:none;}
+.authgate-card{
+  width:100%;max-width:380px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:32px 28px 28px;
+  box-shadow:var(--shadow-lg);
+  animation:fadein .35s ease;
+}
+.authgate-logo{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:22px;}
+.authgate-logo img{height:52px;width:auto;}
+.authgate-logo img.authgate-voliera-logo{height:auto;width:220px;max-width:80%;margin-top:6px;}
+.authgate-logo h1{font-size:1.2rem;color:var(--indigo-deep);font-weight:800;letter-spacing:.2px;}
+.authgate-logo p{font-size:.82rem;color:var(--text-light);text-align:center;}
+.authgate-tabs{
+  display:flex;gap:6px;background:var(--indigo-08);padding:5px;border-radius:14px;margin-bottom:20px;
+}
+.authgate-tab{
+  flex:1;padding:9px 10px;border-radius:10px;text-align:center;
+  background:transparent;color:var(--indigo-deep);font-weight:700;font-size:.88rem;
+  transition:all .2s ease;
+}
+.authgate-tab.active{background:var(--c-indigo);color:#fff;box-shadow:var(--shadow);}
+.authgate-form{display:flex;flex-direction:column;gap:14px;}
+.authgate-form .field label{font-size:.78rem;font-weight:700;color:var(--text-light);}
+.authgate-form .field input{
+  width:100%;padding:11px 13px;border-radius:10px;border:1.5px solid var(--border);
+  font-size:.92rem;background:var(--indigo-05);
+}
+.authgate-form .field input:focus{outline:none;border-color:var(--indigo-strong);}
+.authgate-btn{
+  margin-top:4px;padding:12px 14px;border-radius:12px;font-weight:800;font-size:.92rem;
+  background:var(--c-indigo);color:#fff;box-shadow:var(--shadow);transition:filter .2s ease,transform .15s ease;
+}
+.authgate-btn:hover{filter:brightness(1.05);}
+.authgate-btn:active{transform:scale(0.97);}
+.authgate-btn.secondary{
+  background:transparent;color:var(--indigo-deep);box-shadow:none;font-weight:700;font-size:.82rem;
+  text-decoration:underline;padding:6px;margin-top:0;
+}
+.authgate-msg{
+  font-size:.82rem;font-weight:700;text-align:center;min-height:1.1em;margin-top:4px;
+}
+.authgate-msg.error{color:var(--red-deep);}
+.authgate-msg.success{color:var(--green-deep);}
+.authgate-skip-box{
+  margin-top:22px;padding-top:18px;border-top:1px dashed var(--border);text-align:center;
+}
+.authgate-skip-btn{
+  width:100%;padding:12px 14px;border-radius:12px;font-weight:800;font-size:.9rem;
+  background:var(--c-red);color:#fff;box-shadow:0 4px 14px rgba(243,165,163,0.45);
+  transition:filter .2s ease,transform .15s ease;
+  animation:skipPulse 2.4s ease-in-out infinite;
+}
+.authgate-skip-btn:hover{filter:brightness(1.05);}
+.authgate-skip-btn:active{transform:scale(0.97);}
+@keyframes skipPulse{
+  0%,100%{box-shadow:0 4px 14px rgba(243,165,163,0.45);}
+  50%{box-shadow:0 4px 22px rgba(243,165,163,0.75);}
+}
+.authgate-skip-note{
+  margin-top:10px;font-size:.74rem;line-height:1.4;color:var(--red-deep);font-weight:600;
+}
+
+/* ---------- BARRA IN ALTO A DESTRA (rotellina impostazioni + badge utente) ---------- */
+#topRightBar{
+  position:fixed;top:10px;right:12px;z-index:60;
+  display:flex;align-items:center;gap:8px;
+}
+#btn-settings{
+  width:38px;height:38px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,0.95);border:1px solid var(--border);border-radius:50%;
+  box-shadow:var(--shadow);font-size:1.1rem;cursor:pointer;
+  transition:transform .25s ease, background .2s ease;
+}
+#btn-settings:hover{background:var(--indigo-08);}
+#btn-settings:active{transform:rotate(45deg);}
+/* ---------- BADGE UTENTE (email + logout) ---------- */
+#user-info-section{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.95);border:1px solid var(--border);border-radius:20px;
+  padding:6px 8px 6px 14px;box-shadow:var(--shadow);
+  font-size:.78rem;
+}
+#user-email-display{color:var(--text-light);font-weight:700;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#btn-logout{
+  background:var(--red);color:#6E2129;border:none;border-radius:14px;
+  padding:6px 12px;font-weight:800;font-size:.76rem;cursor:pointer;transition:filter .2s ease;
+}
+#btn-logout:hover{filter:brightness(0.96);}
+/* ---------- PANNELLO IMPOSTAZIONI ---------- */
+.settings-doc{margin-bottom:8px;}
+.settings-doc-toggle{
+  width:100%;text-align:left;background:#fafafa;border:1px solid #eee;border-radius:8px;
+  padding:9px 12px;font-size:13px;font-weight:700;color:var(--text);cursor:pointer;
+}
+.settings-doc-toggle:hover{background:var(--indigo-08);}
+.settings-doc-content{
+  white-space:pre-wrap;background:#fff;border:1px solid #eee;border-top:none;
+  border-radius:0 0 8px 8px;padding:10px 12px;font-size:12.5px;line-height:1.5;
+  color:var(--text);max-height:260px;overflow-y:auto;font-family:inherit;margin:0;
+}
+@media(max-width:640px){
+  #topRightBar{top:6px;right:6px;}
+  #btn-settings{width:34px;height:34px;font-size:1rem;}
+  #user-email-display{max-width:100px;}
+}
+
+/* ---------- TOP BAR ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);
+  padding:10px 16px;
+}
+.topbar-inner{
+  max-width:1100px;margin:0 auto;
+  padding-right:var(--topright-reserve, 0px);
+  box-sizing:border-box;
+  transition:padding-right .2s ease;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.brand{
+  display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.15rem;color:var(--indigo-deep);
+  margin-right:auto;letter-spacing:.2px;
+}
+.brand .egg{font-size:1.4rem;}
+.brand-logo{height:38px;width:auto;display:block;}
+@media(max-width:640px){.brand-logo{height:32px;}}
+.nav-group{display:flex;gap:8px;background:var(--indigo-08);padding:5px;border-radius:14px;overflow-x:auto;}
+.nav-btn{
+  position:relative;
+  padding:9px 16px;border-radius:10px;white-space:nowrap;
+  background:transparent;color:var(--indigo-deep);font-weight:700;font-size:0.92rem;
+  transition:transform .18s ease, background .25s ease, color .25s ease, box-shadow .25s ease;
+  overflow:hidden;
+}
+.nav-btn:hover{background:var(--indigo-strong);}
+.nav-btn.active{
+  background:var(--c-indigo);color:#fff;
+  box-shadow:var(--shadow);
+  animation:pop .32s ease;
+}
+.nav-btn.active::after{
+  content:"";position:absolute;inset:0;border-radius:10px;
+  background:rgba(255,255,255,0.35);
+  animation:sweep .55s ease forwards;
+}
+@keyframes pop{0%{transform:scale(0.88);}55%{transform:scale(1.06);}100%{transform:scale(1);}}
+@keyframes sweep{0%{transform:translateX(-120%);}100%{transform:translateX(120%);}}
+
+.action-group{
+  position:fixed;right:18px;bottom:18px;z-index:70;
+  display:flex;flex-direction:column;gap:10px;
+}
+.btn-action{
+  padding:12px 20px;border-radius:999px;font-weight:700;font-size:0.9rem;
+  transition:transform .15s ease, filter .2s ease, box-shadow .2s ease;
+  display:flex;align-items:center;gap:6px;
+  box-shadow:0 6px 16px rgba(0,0,0,0.18);
+}
+.btn-action:active{transform:scale(0.94);}
+.btn-save{background:var(--green);color:#295234;}
+.btn-save:hover{filter:brightness(0.96);}
+.btn-delete{background:var(--red);color:#6E2129;}
+/*.btn-delete, #btnDeleteAll {
+    padding: 6px 12px !important; 
+    font-size: 13px !important;    
+    transform: scale(0.85);       
+}*/
+.btn-delete:hover{filter:brightness(0.96);}
+
+/* ---------- LAYOUT ---------- */
+.wrap{max-width:1100px;margin:0 auto;padding:22px 16px 0;}
+.view{display:none;animation:fadein .3s ease;}
+.view.visible{display:block;}
+@keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.panel{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:20px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.panel h2{
+  font-size:1.05rem;color:var(--indigo-deep);
+  display:flex;align-items:center;gap:8px;margin-bottom:14px;
+}
+.panel h2 .tag{
+  font-size:.68rem;background:var(--indigo);color:var(--indigo-deep);
+  padding:2px 8px;border-radius:20px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+}
+.panel h3{font-size:.92rem;color:var(--red-deep);margin-bottom:10px;}
+
+/* ---------- SPECIES SEARCH (barra unica) ---------- */
+.species-search{position:relative;}
+.search-input-row{display:flex;gap:10px;flex-wrap:wrap;}
+.search-box{
+  flex:1;min-width:220px;position:relative;
+}
+.search-box input{
+  width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--border);
+  font-size:0.95rem;background:var(--indigo-05);color:var(--text);
+  transition:border-color .2s ease;
+}
+.search-box input:focus{outline:none;border-color:var(--indigo-strong);}
+.dropdown{
+  position:absolute;top:calc(100% + 6px);left:0;right:0;
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  max-height:320px;overflow-y:auto;box-shadow:var(--shadow-lg);z-index:40;display:none;
+}
+.dropdown.open{display:block;}
+.dd-cat{
+  padding:8px 14px 4px;font-size:.7rem;font-weight:800;color:var(--indigo-deep);
+  text-transform:uppercase;letter-spacing:.5px;background:var(--indigo-08);position:sticky;top:0;
+}
+.dd-item{
+  padding:9px 16px;font-size:.9rem;cursor:pointer;transition:background .15s ease;
+}
+.dd-item:hover, .dd-item.hi{background:var(--indigo);color:var(--indigo-deep);}
+.dd-item.custom{
+  border-top:1.4px dashed var(--red-strong);color:var(--red-deep);font-weight:700;background:var(--red-05);
+}
+.dd-item.custom:hover{background:var(--red);}
+.selected-chip{
+  margin-top:10px;display:inline-flex;align-items:center;gap:8px;
+  background:var(--indigo);color:var(--indigo-deep);font-weight:700;font-size:.88rem;
+  padding:8px 14px;border-radius:20px;
+}
+.selected-chip .x{cursor:pointer;font-weight:900;opacity:.6;}
+.selected-chip .x:hover{opacity:1;}
+.info-hint{margin-top:10px;font-size:.82rem;color:var(--text-light);}
+.info-hint a{color:var(--indigo-deep);font-weight:700;cursor:pointer;text-decoration:underline;}
+
+/* ---------- INFO SCROLL BAR (spostata in "Info specie") ---------- */
+.info-scroll-outer{margin-top:16px;}
+.info-scroll-tabs{display:flex;gap:8px;margin-bottom:10px;}
+.info-tab{
+  padding:6px 14px;border-radius:20px;font-size:.82rem;font-weight:700;
+  background:var(--indigo-08);color:var(--indigo-deep);
+}
+.info-tab.on{background:var(--indigo-deep);color:#fff;}
+.info-scroll{
+  display:flex;flex-direction:column;gap:14px;overflow-y:auto;max-height:70vh;padding:6px 2px 14px;scroll-behavior:smooth;
+}
+.info-scroll::-webkit-scrollbar{width:8px;}
+.info-scroll::-webkit-scrollbar-thumb{background:var(--indigo);border-radius:10px;}
+.info-card{
+  width:100%;background:linear-gradient(160deg,var(--indigo-05), var(--red-05));
+  border:1px solid var(--border);border-radius:14px;padding:14px;flex-shrink:0;
+}
+.info-card h4{margin:0 0 6px;font-size:.78rem;color:var(--indigo-deep);text-transform:uppercase;letter-spacing:.4px;}
+.info-card .big{font-size:1.25rem;font-weight:800;color:var(--red-deep);margin-bottom:4px;}
+.info-card p{margin:0;font-size:.82rem;color:var(--text-light);line-height:1.4;}
+.info-card.wide{min-width:280px;}
+.info-empty{text-align:center;padding:40px 20px;color:var(--text-light);}
+.info-empty .egg{font-size:2.2rem;display:block;margin-bottom:10px;}
+
+/* ---------- SESSIONE: scelta tipo ---------- */
+.tipo-toggle{display:flex;gap:10px;margin-bottom:16px;}
+.tipo-btn{
+  flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--border);
+  background:var(--indigo-05);color:var(--text-light);font-weight:800;font-size:.92rem;
+  transition:all .2s ease;
+}
+.tipo-btn.active{background:var(--c-indigo);color:#fff;border-color:var(--c-indigo);box-shadow:var(--shadow);}
+
+/* ---------- CHICK CARDS ---------- */
+.count-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:6px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:.78rem;font-weight:700;color:var(--text-light);}
+.field input, .field select{
+  padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);font-size:.92rem;
+  background:var(--indigo-05);min-width:110px;
+}
+.field input:focus, .field select:focus{outline:none;border-color:var(--indigo-strong);}
+
+.chicks-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:18px;
+}
+.chick-card{
+  border:1.5px solid var(--border);border-radius:16px;padding:16px;background:var(--card);
+  position:relative;transition:box-shadow .2s ease;
+}
+.chick-card:hover{box-shadow:var(--shadow);}
+.chick-card h3{
+  font-size:.95rem;color:var(--red-deep);margin-bottom:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.chick-card h3 .sub{font-weight:400;font-size:.75rem;color:var(--text-light);}
+.chick-card .grp{margin-bottom:10px;}
+.chick-card label{font-size:.72rem;font-weight:700;color:var(--text-light);display:block;margin-bottom:4px;}
+.chick-card input{
+  width:100%;padding:8px 10px;border-radius:8px;border:1.4px solid var(--border);font-size:.88rem;background:#fff;
+}
+.chick-card input:focus{outline:none;border-color:var(--red-strong);}
+.chick-card select{
+  width:100%;padding:8px 10px;border-radius:8px;border:1.4px solid var(--border);font-size:.88rem;background:#fff;
+}
+.chick-card select:focus{outline:none;border-color:var(--red-strong);}
+
+/* ---------- SEGNALAZIONI (appaiono solo al tentativo di proseguire) ---------- */
+.field-warn{
+  display:none;align-items:center;gap:6px;margin-top:10px;
+  font-size:.78rem;font-weight:700;color:var(--red-deep);
+  background:var(--red-05);border:1.4px solid var(--red-strong);
+  border-radius:10px;padding:8px 12px;
+}
+.field-warn.show{display:flex;}
+.field.field-alert input{border-color:var(--red-strong);background:var(--red-05);}
+.action-group .field-warn{margin-top:0;max-width:230px;box-shadow:0 6px 16px rgba(0,0,0,0.18);}
+
+/* ---------- Dati fisici (facoltativo) ---------- */
+.cites-toggle{
+  width:100%;margin-top:4px;margin-bottom:2px;padding:9px 10px;border-radius:9px;
+  background:var(--indigo-05);color:var(--indigo-deep);font-weight:700;font-size:.78rem;
+  border:1.4px dashed var(--indigo-strong);text-align:center;transition:background .2s ease;
+}
+.cites-toggle:hover{background:var(--indigo);}
+.cites-toggle.on{background:var(--indigo);}
+.cites-panel{
+  display:none;margin-top:12px;padding-top:12px;border-top:1.4px dashed var(--border);
+}
+.cites-panel.open{display:block;}
+.cites-panel h4{
+  font-size:.74rem;text-transform:uppercase;letter-spacing:.4px;color:var(--red-deep);margin:0 0 8px;
+}
+.cites-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.cites-grid .grp{margin-bottom:0;}
+@media(max-width:480px){.cites-grid{grid-template-columns:1fr;}}
+.grp-checkbox{display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:.82rem;font-weight:700;color:var(--text);}
+.grp-checkbox input{width:auto;accent-color:var(--indigo-strong);}
+.extra-add-form{display:flex;flex-direction:column;gap:6px;margin:8px 0 14px;}
+.extra-add-form input{width:100%;padding:8px 9px;border-radius:8px;border:1.4px solid var(--border);font-size:.82rem;background:#fff;}
+.extra-list{display:flex;flex-direction:column;}
+
+/* albero genealogico */
+.family-tree{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.tree-row{display:flex;gap:10px;width:100%;justify-content:center;}
+.tree-side{
+  flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;
+}
+.tree-side.paterno{background:var(--red-05);border:1px solid var(--red-strong);}
+.tree-side.materno{background:var(--indigo-05);border:1px solid var(--indigo-strong);}
+.tree-side .side-label{font-size:.68rem;font-weight:800;text-align:center;color:var(--text-light);text-transform:uppercase;letter-spacing:.3px;}
+.tree-pair{display:flex;gap:6px;}
+.tree-pair input{min-width:0;}
+.tree-arrow{font-size:.85rem;color:var(--indigo-strong);text-align:center;line-height:1;margin:2px 0;}
+.tree-child{
+  margin-top:2px;padding:10px 14px;border-radius:10px;background:var(--green);
+  border:1.4px solid var(--green-strong);color:var(--green-deep);font-weight:800;font-size:.82rem;text-align:center;width:100%;
+}
+.cites-input-xs{width:100%;padding:7px 8px;border-radius:7px;border:1.4px solid var(--border);font-size:.8rem;background:#fff;}
+.cites-input-xs:focus{outline:none;border-color:var(--indigo-strong);}
+
+/* ---------- TIMER ---------- */
+.timer-panel{margin-top:22px;padding-top:18px;border-top:1.4px dashed var(--border);}
+.timer-status{margin-top:10px;font-size:.86rem;color:var(--indigo-deep);font-weight:700;}
+.timer-note{margin-top:8px;font-size:.76rem;color:var(--text-light);line-height:1.5;}
+
+/* ---------- STORICO (cartelle) ---------- */
+.hist-folder{
+  border:1px solid var(--border);border-radius:16px;margin-bottom:14px;overflow:hidden;background:var(--card);
+}
+.folder-head{
+  padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
+  background:linear-gradient(120deg,var(--indigo-08),var(--red-08));transition:filter .15s ease;user-select:none;
+}
+.folder-head:hover{filter:brightness(0.97);}
+.folder-left{display:flex;align-items:center;gap:12px;}
+.folder-icon{font-size:1.5rem;line-height:1;}
+.folder-title{font-weight:800;color:var(--indigo-deep);font-size:.95rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.folder-sub{font-size:.78rem;color:var(--text-light);margin-top:2px;}
+.folder-chevron{font-size:.8rem;color:var(--indigo-strong);flex-shrink:0;}
+.hist-folder.open .folder-head{border-bottom:1px solid var(--border);}
+.folder-icon-wrap{position:relative;flex-shrink:0;width:40px;height:40px;}
+.folder-photo{width:40px;height:40px;border-radius:10px;object-fit:cover;display:block;border:1px solid var(--border);}
+.folder-photo-btn{
+  position:absolute;bottom:-6px;right:-6px;width:20px;height:20px;border-radius:50%;
+  background:var(--indigo-strong);color:#fff;border:2px solid var(--card);
+  display:flex;align-items:center;justify-content:center;font-size:.6rem;cursor:pointer;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);
+}
+.folder-photo-btn:hover{filter:brightness(1.1);}
+.hist-body-wrap{background:var(--card);}
+
+.hist-card{
+  border:1px solid var(--border);border-radius:16px;margin-bottom:16px;overflow:hidden;background:var(--card);
+}
+.hist-head{
+  background:linear-gradient(120deg,var(--indigo-08),var(--red-08));
+  padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+}
+.hist-head .name{font-weight:800;color:var(--indigo-deep);font-size:.98rem;}
+.hist-head .species{font-size:.78rem;color:var(--text-light);}
+.badge{
+  font-size:.68rem;font-weight:800;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.3px;
+}
+.badge.attivo{background:var(--indigo);color:var(--indigo-deep);}
+.badge.venduto{background:var(--green);color:#295234;}
+.hist-body{padding:6px 16px 4px;display:flex;flex-direction:column;}
+.hist-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 0;border-bottom:1px solid var(--indigo-08);font-size:.88rem;flex-wrap:wrap;
+}
+.hist-row:last-child{border-bottom:none;}
+.hk{color:var(--text-light);font-weight:700;font-size:.82rem;}
+.hv{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--text);flex-wrap:wrap;}
+.pasti-wrap{padding:4px 0 14px;}
+.pasti-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.pasto-item{background:var(--indigo-05);border-radius:8px;padding:7px 10px;font-size:.82rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.pasto-item.empty{color:var(--text-light);font-style:italic;background:none;padding:2px 0;}
+.hist-actions{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 14px;}
+.mini-btn{
+  padding:5px 10px;border-radius:8px;font-size:.74rem;font-weight:700;transition:filter .15s ease;
+}
+.mini-btn:hover{filter:brightness(0.95);}
+.mini-btn.del{background:var(--red);color:#6E2129;}
+.mini-btn.sold{background:var(--green);color:#295234;}
+.mini-btn.edit{background:var(--indigo);color:var(--indigo-deep);}
+.empty{
+  text-align:center;padding:50px 20px;color:var(--text-light);
+}
+.empty .egg{font-size:2.4rem;display:block;margin-bottom:10px;}
+
+.footnote{font-size:.75rem;color:var(--text-light);text-align:center;margin:26px 0 0;line-height:1.5;}
+
+/* ---------- MODAL & TOAST (sostituiscono confirm/alert nativi) ---------- */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(58,53,80,0.45);
+  display:none;align-items:center;justify-content:center;z-index:100;padding:16px;
+  backdrop-filter:blur(2px);
+}
+.modal-overlay.open{display:flex;animation:fadein .18s ease;}
+.modal-box{
+  background:var(--card);border-radius:18px;padding:22px;max-width:360px;width:100%;
+  box-shadow:var(--shadow-lg);border:1px solid var(--border);
+  animation:pop .22s ease;
+}
+.modal-box p{margin:0 0 14px;font-size:.94rem;line-height:1.5;color:var(--text);}
+.modal-box .grp{margin-bottom:12px;text-align:left;}
+.modal-box .grp label{font-size:.78rem;font-weight:700;color:var(--text-light);display:block;margin-bottom:4px;}
+.modal-box .grp input{width:100%;padding:9px 10px;border-radius:9px;border:1.4px solid var(--border);font-size:.9rem;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px;}
+
+/* ---------- CALENDARIO ---------- */
+.cal-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;}
+.cal-header h2{font-size:17px;color:var(--indigo-deep);text-align:center;flex:1;}
+.cal-header .mini-btn{flex-shrink:0;}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px;}
+.cal-weekdays span{text-align:center;font-size:11px;font-weight:800;color:var(--text-light);text-transform:uppercase;letter-spacing:.3px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-day{
+  position:relative;border-radius:10px;
+  background:#fafafa;border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;transition:transform .15s ease, background .2s ease;
+  font-size:13px;font-weight:700;color:var(--text);
+  min-height:46px;padding-bottom:6px;
+}
+.cal-day:hover{transform:scale(1.06);background:var(--indigo-05);z-index:2;}
+.cal-day:active{transform:scale(0.96);}
+.cal-day.empty{visibility:hidden;pointer-events:none;}
+.cal-day.today{border:2px solid var(--indigo-deep);color:var(--indigo-deep);}
+.cal-day.has-items{background:var(--indigo-05);}
+.cal-day .cal-day-dots{position:absolute;bottom:5px;display:flex;gap:2px;}
+.cal-dot{width:5px;height:5px;border-radius:50%;display:inline-block;}
+.cal-dot.pending{background:var(--red-deep);}
+.cal-dot.done{background:var(--green-deep);}
+.cal-dot.note{background:var(--indigo-deep);}
+.cal-bday-emoji{font-size:9px;line-height:1;}
+.cal-legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:14px;font-size:11px;color:var(--text-light);}
+.cal-legend span{display:flex;align-items:center;gap:5px;}
+
+.day-modal-box{max-width:440px;max-height:88vh;overflow-y:auto;text-align:left;}
+.day-modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;}
+.day-modal-header h3{font-size:15.5px;color:var(--indigo-deep);}
+.day-modal-close{background:none;border:none;font-size:18px;line-height:1;color:var(--text-light);cursor:pointer;padding:4px;}
+.day-section{margin-bottom:18px;}
+.day-section:last-child{margin-bottom:0;}
+.day-section h4{font-size:13.5px;margin-bottom:8px;color:var(--text);}
+.day-item{background:#fafafa;border:1px solid #eee;border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.day-item label{display:flex;align-items:center;gap:8px;flex:1;font-size:13px;cursor:pointer;}
+.day-item.done{opacity:.6;}
+.day-item.done span strong{text-decoration:line-through;}
+.day-item .del-btn{background:none;border:none;color:#ff5c5c;font-size:11.5px;cursor:pointer;flex-shrink:0;}
+.day-note-item{background:#fafafa;border-left:3px solid var(--indigo);padding:8px 10px;border-radius:6px;margin-bottom:6px;}
+.day-note-item .note-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;}
+.day-note-item small{color:var(--text-light);font-size:10.5px;}
+.day-add-form{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.day-add-form input,.day-add-form textarea{
+  width:100%;padding:8px 10px;border-radius:8px;border:1.4px solid var(--border);font-size:13px;font-family:inherit;
+}
+.day-repeat-row{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-light);flex-wrap:wrap;}
+.day-repeat-row label{display:flex;align-items:center;gap:5px;cursor:pointer;}
+.day-repeat-row input[type=number]{width:60px;padding:5px 6px;}
+.day-repeat-row select{padding:5px 6px;border-radius:6px;font-size:12px;}
+.modal-actions button{
+  padding:10px 18px;border-radius:10px;font-weight:700;font-size:.88rem;flex:1;min-width:100px;
+}
+.modal-btn-cancel{background:var(--indigo-08);color:var(--text);}
+.modal-btn-confirm{background:var(--red);color:var(--red-deep);border:1.4px solid var(--red-strong);}
+
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+  background:var(--c-indigo);color:#fff;padding:12px 20px;border-radius:12px;
+  font-size:.88rem;font-weight:600;box-shadow:var(--shadow-lg);
+  opacity:0;pointer-events:none;transition:opacity .25s ease, transform .25s ease;
+  z-index:110;max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ---------- POP-UP CONSIGLIO PRODOTTO (La Voliera di Barbiani) ---------- */
+.promo-popup{
+  position:fixed;left:16px;bottom:16px;width:250px;max-width:calc(100vw - 32px);
+  background:repeating-linear-gradient(135deg,#fffdf4 0 10px,#fff8e1 10px 20px);
+  border:2px dashed #e0b84a;border-radius:12px;
+  box-shadow:0 6px 18px rgba(120,90,10,.18);z-index:65;overflow:hidden;
+  font-family:Georgia,'Times New Roman',serif;
+  opacity:0;transform:translateY(16px) scale(.97);pointer-events:none;
+  transition:opacity .25s ease, transform .25s ease;
+}
+.promo-popup.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+.promo-popup-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:5px 8px;background:#f3d27a;
+}
+.promo-popup-tag{font:800 .62rem/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.12em;color:#5d4500;text-transform:uppercase;}
+.promo-popup-tag::before{content:"AD";display:inline-block;margin-right:6px;padding:1px 5px;border-radius:4px;background:#5d4500;color:#f3d27a;font-size:.58rem;letter-spacing:.05em;}
+.promo-popup-close{
+  border:none;background:transparent;font-size:1rem;line-height:1;cursor:pointer;color:#5d4500;
+  padding:2px 4px;border-radius:6px;
+}
+.promo-popup-close:hover{background:rgba(93,69,0,.12);}
+.promo-popup-body{padding:10px 12px 12px;}
+.promo-popup-name{font-style:italic;font-weight:700;font-size:.86rem;color:#4a3a10;margin:0 0 4px;line-height:1.3;}
+.promo-popup-price{font-size:.82rem;margin:0 0 8px;font-family:system-ui,sans-serif;}
+.promo-popup-price .old{color:#9a8a60;text-decoration:line-through;margin-right:6px;}
+.promo-popup-price .now{color:#b5401f;font-weight:800;}
+.promo-popup-cta{
+  display:block;text-align:center;text-decoration:none;font:700 .8rem system-ui,sans-serif;
+  background:#5d4500;color:#fff8e1;padding:8px 10px;border-radius:8px;
+}
+.promo-popup-cta:hover{filter:brightness(1.15);}
+.promo-popup-shop{
+  display:block;text-align:center;margin-top:6px;font-size:.7rem;color:#7a6a40;text-decoration:none;font-family:system-ui,sans-serif;
+}
+.promo-popup-shop:hover{text-decoration:underline;}
+.day-repeat-hint{font-size:11.5px;color:var(--indigo-deep);min-height:1em;margin:-2px 0 2px;}
+.day-time-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-light);flex-wrap:wrap;}
+.day-time-row input[type=time]{width:auto;padding:5px 8px;}
+@media(max-width:640px){
+  .promo-popup{left:12px;right:12px;bottom:12px;width:auto;}
+}
+
+/* ---------- RESPONSIVE / MOBILE ---------- */
+@media(max-width:640px){
+  .brand{font-size:1rem;}
+  .topbar{padding:8px 10px;}
+  .topbar-inner{gap:6px;justify-content:flex-start;}
+  .brand{width:100%;margin-bottom:2px;}
+  .nav-group{width:100%;justify-content:flex-start;}
+  .action-group{right:12px;bottom:12px;gap:8px;}
+  .btn-action{justify-content:center;}
+  .nav-btn{padding:10px 12px;font-size:.85rem;}
+  .btn-action{padding:10px 14px;font-size:.82rem;}
+  .panel{padding:14px;border-radius:14px;}
+  .wrap{padding:16px 10px 0;}
+  .search-input-row{flex-direction:column;}
+  .count-row{flex-direction:column;align-items:stretch;}
+  .count-row .field{width:100%;}
+  .count-row input, .search-box input, .chick-card input, .modal-box .grp input{font-size:16px;}
+  .chicks-grid{grid-template-columns:1fr;}
+  .info-card{min-width:160px;}
+  .info-card.wide{min-width:230px;}
+  .hist-head{flex-direction:column;align-items:flex-start;}
+  .folder-head{padding:12px;}
+  .folder-title{font-size:.88rem;}
+  .hist-row{padding:9px 0;font-size:.84rem;}
+  .hist-actions{flex-direction:column;width:100%;}
+  .hist-actions .mini-btn{width:100%;text-align:center;}
+  .modal-actions{flex-direction:column-reverse;}
+  .modal-actions button{width:100%;}
+}
+@media(max-width:400px){
+  .nav-btn{font-size:.78rem;padding:9px 8px;}
+  .btn-action{font-size:.78rem;padding:9px 14px;}
+}
+
+/* Ingrandisce il logo BirdLine e rimpicciolisce l'icona della voliera */
+    header img:first-child, .logo, img[alt*="Birdline"] {
+        width: 2000px !important;
+        height: auto !important;
+    }
+
+    header img:last-child, .voliera-icon, img[alt*="Voliera"] {
+        width: 70px !important;
+        height: auto !important;
+    }
+</style>
+
+
+
+</style>
+</head>
+<body>
+<a href="hub.html" id="backHomeBtn" title="Torna alla home" style="position:fixed;top:14px;right:14px;z-index:99999;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#2b2f77;color:#fff;text-decoration:none;font-size:20px;box-shadow:0 4px 12px rgba(43,47,119,.35);">←</a>
+
+<div id="authGate" class="hide">
+  <div class="authgate-card">
+    <div class="authgate-logo">
+      <img src="img/birdline-logo.png" alt="BirdLine">
+      <span>Gestione dell'allevamento zootecnico</span>
+      <div class="credits-container">
+    <span>Realizzato da:</span>
+          <img class="authgate-voliera-logo" src="img/voliera-logo.png" alt="La Voliera">
+    </div>
+    </div>
+
+    <div class="authgate-tabs">
+      <button type="button" class="authgate-tab active" id="tab-login" data-mode="login">Accedi</button>
+      <button type="button" class="authgate-tab" id="tab-signup" data-mode="signup">Registrati</button>
+    </div>
+
+    <form class="authgate-form" id="authgate-form">
+      <div class="field">
+        <label for="auth-email">Email</label>
+        <input type="email" id="auth-email" placeholder="latua@email.com" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="auth-password">Password</label>
+        <input type="password" id="auth-password" placeholder="********" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="authgate-btn" id="authgate-submit">Accedi</button>
+      <a href="index.html?recupero=1" id="authgate-forgot" style="display:block;text-align:center;margin-top:8px;font-size:.82rem;font-weight:700;color:#5C6FC2;">Password dimenticata?</a>
+      <div class="authgate-msg" id="authgate-msg"></div>
+    </form>
+
+    <div class="authgate-skip-box">
+      <button type="button" class="authgate-skip-btn" id="authgate-skip">Salta e continua senza account</button>
+      <p class="authgate-skip-note">⚠️ Senza un account i dati resteranno solo su questo dispositivo/browser e non verranno salvati sul cloud: se cambi telefono o cancelli i dati del browser li perderai.</p>
+    </div>
+  </div>
+</div>
+
+<div id="topRightBar">
+  <button type="button" id="btn-settings" title="Impostazioni" onclick="openSettingsModal()">⚙️</button>
+  <div id="user-info-section" style="display:none;">
+    <span id="user-email-display"></span>
+    <button type="button" id="btn-logout">Esci</button>
+  </div>
+</div>
+
+<div id="splashScreen">
+
+  <img src="img/birdline-splash.png" alt="BirdLine">
+</div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><img class="brand-logo" src="img/birdline-logo.png" alt="BirdLine"></div>
+    <div class="nav-group">
+      <button class="nav-btn active" data-view="dati" id="tab-dati">🗂️ dati</button>
+      <button class="nav-btn" data-view="storico" id="tab-storico">📖 Storico</button>
+      <button class="nav-btn" data-view="info" id="tab-info">ℹ️ Info specie</button>
+      <button class="nav-btn" data-view="calendar" id="tab-calendario">📆 calendario</button>  
+
+    </div>
+  </div>
+</div>
+
+<div class="action-group">
+  <div id="warnSave" class="field-warn"></div>
+  <button class="btn-action btn-save" id="btnSave">💾 Salva dati</button>
+  <button class="btn-action btn-delete" id="btnDeleteAll">🗑️ Svuota schede</button>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= VIEW: INSERIMENTO DATI ================= -->
+  <div class="view visible" id="view-dati">
+
+    <!-- ---- Tipologia: scelta Cane/Gatto ---- -->
+    <div class="panel" id="panel-tipo">
+      <h2>Tipologia</h2>
+
+      <div class="tipo-toggle">
+        <button type="button" class="tipo-btn active" data-tipo="cane" id="tipoBtnAdulto">🕷️ Insetti e aracnidi</button>
+        <button type="button" class="tipo-btn" data-tipo="gatto" id="tipoBtnPullo"> 🦐 Crostacei e molluschi</button>
+      </div>
+    </div>
+
+    <!-- ---- Anagrafica: ricerca razza + numero animali ---- -->
+    <div class="panel" id="panel-specie">
+      <h2>Anagrafica</h2>
+
+      <div class="species-search">
+        <div class="search-input-row">
+          <div class="search-box">
+            <input type="text" id="speciesSearch" placeholder="🔍 Cerca o scrivi una specie (es. Tarantola, Insetto stecco, Gamberetto...)" autocomplete="off">
+            <div class="dropdown" id="speciesDropdown"></div>
+          </div>
+        </div>
+        <div id="selectedChipWrap"></div>
+        <div id="warnSpecie" class="field-warn">⚠️ razza obbligatoria: seleziona o scrivi una razza prima di generare le schede.</div>
+      </div>
+
+      <div class="count-row">
+        <div class="field" id="fieldEntityCount">
+          <label>Numero di soggetti da inserire</label>
+          <input type="number" id="entityCount" min="0" max="60" placeholder="0">
+        </div>
+        <div class="field" style="justify-content:flex-end;">
+          <button class="btn-action" id="btnGenerate" style="background:var(--indigo);color:var(--indigo-deep);">✨ Genera schede</button>
+        </div>
+      </div>
+      <div id="warnCount" class="field-warn">⚠️ Inserisci un numero di esemplari maggiore di 0 prima di generare le schede.</div>
+    </div>
+
+    <!-- ---- Sessione: schede generate + timer ---- -->
+    <div class="panel">
+      <h2>Inserimento esemplare <span class="tag">Sessione</span></h2>
+      <div class="chicks-grid" id="entitiesGrid"></div>
+
+      <!-- ---- Timer promemoria ---- -->
+      <div class="timer-panel">
+        <h3>⏱️ Timer promemoria</h3>
+        <p>ti serve un promemoria?</p>
+        <div class="count-row">
+          <div class="field" id="fieldTimerHours">
+            <label>Tra quante ore avvisarmi</label>
+            <input type="number" id="timerHours" min="0" step="0.5" placeholder="es. 3">
+          </div>
+          <div class="field">
+            <label>Per cosa ti serve?</label>
+            <input type="text" id="timerStart">
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button class="btn-action" id="btnTimerSet" style="background:var(--indigo);color:var(--indigo-deep);">🔔 Attiva timer</button>
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button class="btn-action" id="btnTimerClear" style="background:var(--red);color:var(--red-deep);">🗑️ Elimina timer</button>
+          </div>
+        </div>
+        <div id="warnTimer" class="field-warn">⚠️ Inserisci un numero di ore valido prima di attivare il timer.</div>
+        <div class="timer-status" id="timerStatus"></div>
+      </div>
+    </div>
+          <p class="footnote"><strong>Nota informativa: </strong>I dati visualizzati in questa applicazione hanno uno scopo puramente informativo e di supporto. <br>Non costituiscono un documento ufficiale o un atto avente valore legale.</p>
+
+  </div>
+
+  <!-- ================= VIEW: STORICO ================= -->
+  <div class="view" id="view-storico">
+    <div class="panel">
+      <h2>Storico allevamento <span class="tag">Cronologia</span></h2>
+      <div id="historyWrap"></div>
+    </div>
+  </div>
+
+  <!-- ================= VIEW: INFO SPECIE ================= -->
+  <div class="view" id="view-info">
+    <div class="panel">
+      <h2>Info specie <span class="tag">Guida</span></h2>
+      <div class="species-search">
+        <div class="search-input-row">
+          <div class="search-box">
+            <input type="text" id="speciesSearchInfo" placeholder="🔍 Cerca o scrivi una specie (es. Scorpione, Mantide...)" autocomplete="off">
+            <div class="dropdown" id="speciesDropdownInfo"></div>
+          </div>
+        </div>
+        <div id="selectedChipWrapInfo"></div>
+      </div>
+
+      <div id="infoEmpty" class="info-empty">
+        <span class="egg">🔎</span>Seleziona una specie qui sopra per vedere crescita, alimentazione, habitat e attenzioni particolari.
+      </div>
+
+      <div class="info-scroll-outer" id="infoOuter" style="display:none;">
+        <div class="info-scroll-tabs">
+          <button class="info-tab on" data-stage="pullo">Giovane (ninfa / larva)</button>
+          <button class="info-tab" data-stage="adulto">Adulto</button>
+        </div>
+        <div class="info-scroll" id="infoScrollPullo"></div>
+        <div class="info-scroll" id="infoScrollAdulto" style="display:none;"></div>
+      </div>
+    </div>
+
+      <p class="footnote">questi valori sono linee guida generali per la gestione amatoriale di insetti, aracnidi, crostacei e molluschi.<br> Per ogni dubbio sanitario o comportamentale rivolgersi sempre a un medico veterinario esperto in animali esotici.</p>
+
+  </div>
+
+</div>
+<!-- ================= VIEW: calendario ================= -->
+<div class="view" id="view-calendar">
+  <div class="panel">
+    <div class="cal-header">
+      <button class="mini-btn edit" onclick="calendarChangeMonth(-1)" aria-label="Mese precedente">◀</button>
+      <h2 id="calMonthLabel">—</h2>
+      <button class="mini-btn edit" onclick="calendarChangeMonth(1)" aria-label="Mese successivo">▶</button>
+    </div>
+    <button class="mini-btn edit" style="width:100%;margin-bottom:14px;" onclick="calendarGoToday()">📍 Vai a oggi</button>
+    <div class="cal-weekdays">
+      <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span>
+    </div>
+    <div id="calendarGrid" class="cal-grid"></div>
+    <div class="cal-legend">
+      <span><i class="cal-dot pending"></i> Da fare</span>
+      <span><i class="cal-dot done"></i> Fatto</span>
+      <span><i class="cal-dot note"></i> Note</span>
+      <span>🎂 Compleanno</span>
+    </div>
+      <p class="footnote">Tocca un giorno per segnare visite, medicinali o note. Con "Ripeti ogni" scegli ogni quanto ripetere il promemoria (es. ogni 2 settimane, sempre lo stesso giorno della settimana; ogni mese, sempre lo stesso giorno del mese; ogni anno, sempre la stessa data) e quante volte. Con "Avvisami alle" ricevi una notifica sul telefono.</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="dayModalOverlay" onclick="if(event.target===this) closeDayModal()">
+  <div class="modal-box day-modal-box">
+    <div class="day-modal-header">
+      <h3 id="dayModalTitle"></h3>
+      <button type="button" class="day-modal-close" onclick="closeDayModal()">✕</button>
+    </div>
+    <div class="day-modal-body">
+      <div class="day-section" id="dayBirthdaySection" style="display:none;">
+        <h4>🎂 Compleanni</h4>
+        <div id="dayBirthdaysList"></div>
+      </div>
+      <div class="day-section">
+        <h4>💊 Visite e Medicinali</h4>
+        <div id="dayTreatmentsList"></div>
+        <div class="day-add-form">
+          <input type="text" id="dayTreatName" placeholder="Nome (es. Visita, Vitamine...)">
+          <input type="text" id="dayTreatDosage" placeholder="Dosaggio (es. 2 gocce, 0.5 ml, 1 g)">
+          <div class="day-time-row"><label for="dayTreatTime">🔔 Avvisami alle</label><input type="time" id="dayTreatTime"><span>(facoltativo)</span></div>
+          <div class="day-repeat-row">
+            <label><input type="checkbox" id="dayTreatRepeatCheck"> 🔁 Ripeti ogni</label>
+            <input type="number" id="dayTreatRepeatEvery" min="1" value="1" disabled aria-label="Ogni quanto">
+            <select id="dayTreatRepeatUnit" disabled aria-label="Unità">
+              <option value="day">giorni</option>
+              <option value="week">settimane</option>
+              <option value="month">mesi</option>
+              <option value="year">anni</option>
+            </select>
+            <span>per</span>
+            <input type="number" id="dayTreatRepeatDays" min="1" value="1" disabled aria-label="Quante volte">
+            <span>volte</span>
+          </div>
+          <div class="day-repeat-hint" id="dayTreatRepeatHint"></div>
+          <button class="mini-btn edit" style="width:100%;" onclick="addDayTreatment()">➕ Aggiungi</button>
+        </div>
+      </div>
+      <div class="day-section">
+        <h4>📝 Note</h4>
+        <div id="dayNotesList"></div>
+        <div class="day-add-form">
+          <textarea id="dayNoteText" placeholder="Scrivi una nota o osservazione..." rows="2"></textarea>
+          <div class="day-time-row"><label for="dayNoteTime">🔔 Avvisami alle</label><input type="time" id="dayNoteTime"><span>(facoltativo)</span></div>
+          <button class="mini-btn edit" style="width:100%;" onclick="addDayNote()">➕ Aggiungi nota</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="settingsModalOverlay" onclick="if(event.target===this) closeSettingsModal()">
+  <div class="modal-box day-modal-box">
+    <div class="day-modal-header">
+      <h3>⚙️ Impostazioni</h3>
+      <button type="button" class="day-modal-close" onclick="closeSettingsModal()">✕</button>
+    </div>
+    <div class="day-modal-body">
+      <div class="day-section">
+        <h4>👤 Profilo</h4>
+        <div class="day-item" style="justify-content:space-between;">
+          <span>Email account: <strong id="settingsUserEmail">—</strong></span>
+        </div>
+        <p id="settingsAuthNote" style="display:none;margin:8px 0 0;font-size:.78rem;color:var(--text-light);">
+          Nessun account collegato: stai usando l'app senza login, i dati restano solo su questo dispositivo.
+        </p>
+      </div>
+      <div class="day-section">
+        <h4>📄 Documenti</h4>
+        <div id="settingsFilesList"></div>
+      </div>
+      <div style="text-align:right;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+        <img src="img/firma.png" alt="Diletta Barbiani" style="max-width:90px;height:auto;opacity:.85;">
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div id="modalMsg"></div>
+    <div class="modal-actions">
+      <button class="modal-btn-cancel" id="modalCancel">Annulla</button>
+      <button class="modal-btn-confirm" id="modalConfirm">Conferma</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="folderPhotoInput" accept="image/*" style="display:none;">
+
+<div class="promo-popup" id="promoPopup">
+  <div class="promo-popup-head">
+    <span class="promo-popup-tag">Pubblicità</span>
+    <button type="button" class="promo-popup-close" id="promoPopupClose" title="Chiudi">✕</button>
+  </div>
+  <div class="promo-popup-body">
+    <p class="promo-popup-name" id="promoPopupName"></p>
+    <p class="promo-popup-price" id="promoPopupPrice"></p>
+    <a class="promo-popup-cta" id="promoPopupLink" href="#" target="_blank" rel="noopener">Scopri il prodotto</a>
+    <a class="promo-popup-shop" href="https://lavolieradibarbiani.it/" target="_blank" rel="noopener">lavolieradibarbiani.it</a>
+  </div>
+</div>
+
+
+
+
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+// Configurazione Supabase (sostituisci con i tuoi dati reali presi dalla dashboard)
+const SUPABASE_URL = 'https://fcsosjlbkcwuxicvqcxl.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZjc29zamxia2N3dXhpY3ZxY3hsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1NDgyNTMsImV4cCI6MjEwMTEyNDI1M30.OSqSjHjXDqyQoynWPjwZJNZoA5PQig6wVyhMo1f9jqU';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+window.supabase = supabase; // reso globale: questo script è un modulo ES e per default non espone le sue variabili al resto della pagina
+/*-------------------------------*/
+
+/* ---- sistema modal/toast (sostituisce confirm/alert nativi, non sempre disponibili in ambiente sandboxed) ---- */
+function showConfirm(msg, onYes){
+  document.getElementById('modalMsg').textContent = msg;
+  const overlay = document.getElementById('modalOverlay');
+  const yesBtn = document.getElementById('modalConfirm');
+  const noBtn = document.getElementById('modalCancel');
+  overlay.classList.add('open');
+  function cleanup(){
+    overlay.classList.remove('open');
+    yesBtn.removeEventListener('click', yesHandler);
+    noBtn.removeEventListener('click', noHandler);
+    overlay.removeEventListener('click', overlayHandler);
+  }
+  function yesHandler(){ cleanup(); onYes(); }
+  function noHandler(){ cleanup(); }
+  function overlayHandler(e){ if(e.target===overlay){ cleanup(); } }
+  yesBtn.addEventListener('click', yesHandler);
+  noBtn.addEventListener('click', noHandler);
+  overlay.addEventListener('click', overlayHandler);
+}
+window.showConfirm = showConfirm; // reso globale: usata dal secondo <script> (non-module) più sotto nel file
+function showFormModal(bodyHtml, onSubmit){
+  document.getElementById('modalMsg').innerHTML = bodyHtml;
+  const overlay = document.getElementById('modalOverlay');
+  const yesBtn = document.getElementById('modalConfirm');
+  const noBtn = document.getElementById('modalCancel');
+  overlay.classList.add('open');
+  function cleanup(){
+    overlay.classList.remove('open');
+    yesBtn.removeEventListener('click', yesHandler);
+    noBtn.removeEventListener('click', noHandler);
+    overlay.removeEventListener('click', overlayHandler);
+  }
+  function yesHandler(){ const ok = onSubmit(); if(ok!==false) cleanup(); }
+  function noHandler(){ cleanup(); }
+  function overlayHandler(e){ if(e.target===overlay){ cleanup(); } }
+  yesBtn.addEventListener('click', yesHandler);
+  noBtn.addEventListener('click', noHandler);
+  overlay.addEventListener('click', overlayHandler);
+}
+window.showFormModal = showFormModal; // reso globale: usata dal secondo <script> (non-module) più sotto nel file
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=> t.classList.remove('show'), 2800);
+}
+window.showToast = showToast; // reso globale: usata dal secondo <script> (non-module) più sotto nel file
+
+/* Avvisi che compaiono solo quando l'utente prova a proseguire senza aver
+   compilato qualcosa di necessario. fieldId (opzionale) evidenzia il campo. */
+function showFieldWarn(warnId, fieldId){
+  const w = document.getElementById(warnId);
+  if(w) w.classList.add('show');
+  if(fieldId){ const f = document.getElementById(fieldId); if(f) f.classList.add('field-alert'); }
+}
+window.showFieldWarn = showFieldWarn; // reso globale: usata dal secondo <script> (non-module) più sotto nel file
+function hideFieldWarn(warnId, fieldId){
+  const w = document.getElementById(warnId);
+  if(w) w.classList.remove('show');
+  if(fieldId){ const f = document.getElementById(fieldId); if(f) f.classList.remove('field-alert'); }
+}
+window.hideFieldWarn = hideFieldWarn; // reso globale: usata dal secondo <script> (non-module) più sotto nel file
+function showActionWarn(warnId, msg){
+  const w = document.getElementById(warnId);
+  if(!w) return;
+  w.textContent = msg;
+  w.classList.add('show');
+  clearTimeout(w._timer);
+  w._timer = setTimeout(()=> w.classList.remove('show'), 4000);
+}
+window.showActionWarn = showActionWarn; // reso globale: usata dal secondo <script> (non-module) più sotto nel file
+function hideActionWarn(warnId){
+  const w = document.getElementById(warnId);
+  if(w){ w.classList.remove('show'); clearTimeout(w._timer); }
+}
+window.hideActionWarn = hideActionWarn; // reso globale: usata dal secondo <script> (non-module) più sotto nel file
+
+/* =========================================
+   GESTIONE ACCOUNT E SALVATAGGIO CLOUD SUPABASE
+   ========================================= */
+
+const authGate = document.getElementById('authGate');
+const authgateForm = document.getElementById('authgate-form');
+const authgateSubmit = document.getElementById('authgate-submit');
+const authgateMsg = document.getElementById('authgate-msg');
+const authgateEmail = document.getElementById('auth-email');
+const authgatePassword = document.getElementById('auth-password');
+const tabLogin = document.getElementById('tab-login');
+const tabSignup = document.getElementById('tab-signup');
+const authgateSkipBtn = document.getElementById('authgate-skip');
+const userInfoSection = document.getElementById('user-info-section');
+
+// Riserva dinamicamente, nella barra di navigazione, lo spazio occupato dalla
+// rotellina impostazioni + badge utente (in alto a destra), così il contenuto
+// della topbar si sposta verso sinistra ed evita sovrapposizioni, indipendentemente
+// dalla lunghezza dell'email mostrata.
+function updateTopRightReserve(){
+    const bar = document.getElementById('topRightBar');
+    if(!bar) return;
+    const width = bar.getBoundingClientRect().width;
+    const buffer = 14; // margine di sicurezza extra
+    document.documentElement.style.setProperty('--topright-reserve', (width + buffer) + 'px');
+}
+window.addEventListener('resize', updateTopRightReserve);
+window.addEventListener('DOMContentLoaded', updateTopRightReserve);
+// esegue anche subito, nel caso lo script parta dopo che il DOM è già pronto
+updateTopRightReserve();
+
+const SKIP_KEY = 'birdline_skip_auth';
+let authMode = 'login'; // 'login' | 'signup'
+
+function setAuthMode(mode){
+  authMode = mode;
+  const isLogin = mode === 'login';
+  tabLogin.classList.toggle('active', isLogin);
+  tabSignup.classList.toggle('active', !isLogin);
+  authgateSubmit.textContent = isLogin ? 'Accedi' : 'Registrati';
+  const forgotLink = document.getElementById('authgate-forgot');
+  if (forgotLink) forgotLink.style.display = isLogin ? 'block' : 'none';
+  authgateMsg.textContent = '';
+  authgateMsg.className = 'authgate-msg';
+}
+tabLogin.addEventListener('click', ()=> setAuthMode('login'));
+tabSignup.addEventListener('click', ()=> setAuthMode('signup'));
+
+function hideAuthGate(){
+  authGate.classList.add('hide');
+}
+function showAuthGate(){
+  authGate.classList.remove('hide');
+}
+
+// 1 & 2. Login/Registrazione (un unico form, cambia comportamento in base al tab attivo)
+authgateForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = authgateEmail.value.trim();
+    const password = authgatePassword.value;
+    if (!email || !password) {
+        authgateMsg.textContent = 'Inserisci email e password.';
+        authgateMsg.className = 'authgate-msg error';
+        return;
+    }
+    authgateSubmit.disabled = true;
+    authgateMsg.textContent = '';
+    authgateMsg.className = 'authgate-msg';
+
+    const { data, error } = authMode === 'signup'
+        ? await supabase.auth.signUp({ email, password })
+        : await supabase.auth.signInWithPassword({ email, password });
+
+    if (error) {
+        authgateMsg.textContent = (authMode === 'signup' ? 'Errore registrazione: ' : 'Errore di login: ') + tradurreErroreAuth(error);
+        authgateMsg.className = 'authgate-msg error';
+        authgateSubmit.disabled = false;
+        return;
+    }
+
+    // Se ci si è appena registrati ma non è stata creata una sessione,
+    // significa che Supabase richiede la conferma via email prima di poter accedere.
+    if (authMode === 'signup' && data && !data.session) {
+        authgateMsg.textContent = 'Registrazione avvenuta! Controlla la tua casella email (anche nello spam) e clicca sul link di conferma prima di accedere.';
+        authgateMsg.className = 'authgate-msg success';
+        authgateSubmit.disabled = false;
+        return;
+    }
+
+    try{ localStorage.removeItem(SKIP_KEY); }catch(e){}
+    await checkUserSession();
+    hideAuthGate();
+    authgateSubmit.disabled = false;
+    // al login esplicito, prova a recuperare i dati salvati sul cloud per questo account
+    if (typeof window.loadStateFromCloud === 'function') window.loadStateFromCloud();
+});
+
+// Traduce i messaggi di errore più comuni di Supabase in italiano, per l'utente finale
+function tradurreErroreAuth(error){
+    const msg = (error && error.message) ? error.message : '';
+    const lower = msg.toLowerCase();
+    if (lower.includes('email rate limit exceeded')) {
+        return 'hai richiesto troppe email di conferma in poco tempo. Attendi qualche minuto prima di riprovare (limite imposto dal servizio email).';
+    }
+    if (lower.includes('email not confirmed')) {
+        return 'devi prima confermare la tua email. Controlla la posta in arrivo (e lo spam) e clicca sul link di conferma ricevuto.';
+    }
+    if (lower.includes('invalid login credentials')) {
+        return 'email o password non corrette, oppure l\'account non è stato ancora confermato via email.';
+    }
+    if (lower.includes('user already registered')) {
+        return 'esiste già un account con questa email. Prova ad accedere invece di registrarti.';
+    }
+    return msg;
+}
+
+// 3. Salta e continua senza account (avvisando che i dati non saranno salvati sul cloud)
+authgateSkipBtn.addEventListener('click', () => {
+    try{ localStorage.setItem(SKIP_KEY, '1'); }catch(e){}
+    hideAuthGate();
+});
+
+// 4. Logout
+document.getElementById('btn-logout').addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    try{ localStorage.removeItem(SKIP_KEY); }catch(e){}
+    // dopo il logout si torna alla pagina di accesso iniziale
+    window.location.href = 'index.html';
+});
+
+// 5. Funzione per verificare se l'utente è loggato e aggiornare la grafica
+async function checkUserSession() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+        if (userInfoSection) userInfoSection.style.display = 'flex';
+        const emailEl = document.getElementById('user-email-display');
+        if (emailEl) emailEl.textContent = user.email;
+        window.currentUserEmail = user.email; // reso globale: serve al pannello impostazioni nel secondo <script>
+    } else {
+        if (userInfoSection) userInfoSection.style.display = 'none';
+        window.currentUserEmail = null;
+        // se l'utente aveva già scelto di saltare in precedenza, non riproporre il gate
+        let skipped = false;
+        try{ skipped = localStorage.getItem(SKIP_KEY) === '1'; }catch(e){}
+        // il login si fa una sola volta in index.html: se non c'è sessione
+        // e non si è scelto "salta", si torna alla pagina di accesso
+        if (!skipped) window.location.replace('index.html');
+    }
+    // il badge (email/pulsante Esci) può cambiare larghezza: ricalcola lo spazio riservato
+    updateTopRightReserve();
+}
+
+// Esegui il controllo sessione all'avvio dell'app
+checkUserSession();
+</script>
+<script>
+const FIXED_TIPO = null; // categoria con un solo tipo: niente scelta nella scheda
+/* =======================================================================
+   DATABASE SPECIE
+   ======================================================================= */
+const CATS = {
+  ragni: "Tarantole e ragni",
+  scorpioni: "Scorpioni",
+  insetti: "Insetti (fasmidi, mantidi, blatte, coleotteri)",
+  miriapodi: "Millepiedi e miriapodi",
+  crostacei_acqua: "Gamberetti, gamberi e granchi d'acquario",
+  terrestri: "Paguri terrestri, isopodi e molluschi"
+};
+
+// tipo 'cane' = insetti e aracnidi, tipo 'gatto' = crostacei e molluschi (nomi interni invariati)
+const PET_BREEDS = {
+  cane: [
+    "Tarantola messicana dalle ginocchia rosse (Brachypelma hamorii)","Tarantola del Cile (Grammostola rosea)",
+    "Tarantola dalle ginocchia bianche (Acanthoscurria geniculata)","Tarantola blu verde (Chromatopelma cyaneopubescens)",
+    "Tarantola rosa del Brasile (Lasiodora parahybana)","Avicularia (tarantola arboricola)","Poecilotheria",
+    "Ragno saltatore (Phidippus regius)",
+    "Scorpione imperatore (Pandinus imperator)","Scorpione della foresta asiatica (Heterometrus)","Scorpione del deserto (Hadrurus)",
+    "Insetto stecco (Carausius morosus)","Insetto foglia (Phyllium)","Fasmide gigante (Extatosoma tiaratum)",
+    "Mantide religiosa","Mantide orchidea (Hymenopus coronatus)","Mantide fantasma (Phyllocrania paradoxa)",
+    "Blatta del Madagascar (Gromphadorhina portentosa)","Blatta argentina (Blaptica dubia)",
+    "Cetonia (coleottero fiore)","Coleottero rinoceronte (Dynastes)",
+    "Millepiedi gigante africano (Archispirostreptus gigas)","Millepiedi (Narceus)"
+  ],
+  gatto: [
+    "Gamberetto Red Cherry (Neocaridina davidi)","Gamberetto Caridina (Crystal Red)","Gamberetto Amano (Caridina multidentata)",
+    "Gambero della Louisiana (Procambarus clarkii)","Gambero marmorato","Gambero blu (Cherax)","Gambero nano messicano (Cambarellus)",
+    "Granchio rosso dalle chele (Perisesarma bidens)","Granchio vampiro (Geosesarma)",
+    "Paguro terrestre (Coenobita clypeatus)","Isopodi (Porcellio, Armadillidium)",
+    "Lumaca gigante africana (Achatina fulica)","Lumaca Ampullaria","Lumaca Neritina","Lumaca Planorbis","Lumaca assassina (Clea helena)"
+  ]
+};
+
+const SPECIES_CAT = {};
+PET_BREEDS.cane.forEach(n=>{
+  const t=n.toLowerCase();
+  SPECIES_CAT[n] = /scorpion/.test(t) ? "scorpioni" : /millepied|miriapod/.test(t) ? "miriapodi"
+    : /tarantol|ragno|avicularia|poecilotheria/.test(t) ? "ragni" : "insetti";
+});
+PET_BREEDS.gatto.forEach(n=>{
+  const t=n.toLowerCase();
+  SPECIES_CAT[n] = /paguro|isopod|lumaca gigante/.test(t) ? "terrestri" : "crostacei_acqua";
+});
+SPECIES_CAT["Lumaca Ampullaria"]="crostacei_acqua"; SPECIES_CAT["Lumaca Neritina"]="crostacei_acqua";
+SPECIES_CAT["Lumaca Planorbis"]="crostacei_acqua"; SPECIES_CAT["Lumaca assassina (Clea helena)"]="crostacei_acqua";
+
+const CAT_DEFAULTS = {
+  ragni:{
+    crescita:{a:"spiderling di pochi millimetri all'uscita dal sacco ovigero",b:"prime mute ogni 2-4 settimane",c:"crescita per mute, sempre più distanziate",d:"le femmine possono vivere 15-30 anni, i maschi 3-6",e:"taglia adulta (legspan 10-20 cm) raggiunta in 3-8 anni secondo specie"},
+    alimentazione:"Insetti vivi di taglia non superiore al corpo (grilli, blatte), 1-2 volte a settimana per i giovani, ogni 1-2 settimane per gli adulti; togliere le prede non mangiate entro 24 ore. Ciotolina d'acqua sempre presente.",
+    habitat:"Teca proporzionata (più larga che alta per le specie terricole, più alta per le arboricole), substrato di fibra di cocco, rifugio, 22-27°C; umidità secondo specie. Coperchio sicuro e areazione.",
+    segnaliAllarme:"Posizione a 'zampe raccolte sotto il corpo' (death curl, urgente), addome raggrinzito (disidratazione), difficoltà nella muta, perdita di liquido.",
+    comportamento:"Animali da osservazione, non da manipolare; prima della muta smettono di mangiare e spesso si chiudono nel rifugio: è normale.",
+    prevenzione:"Non disturbare durante e subito dopo la muta; niente prede vive lasciate nella teca durante la muta.",
+    carattere:"Variabile: le Brachypelma e Grammostola sono tranquille; le specie asiatiche e arboricole sono veloci e difensive.",
+    pesoAdulto:"Da pochi grammi a 30-80 g nelle specie più grandi.",
+    attenzioni:"Molte tarantole americane hanno peli urticanti che possono irritare pelle e occhi: usare pinze e lavare le mani. Verificare le norme locali sugli animali pericolosi."
+  },
+  scorpioni:{
+    crescita:{a:"i piccoli nascono vivi e stanno sul dorso della madre fino alla prima muta",b:"prima muta dopo 1-3 settimane",c:"7 mute circa fino all'età adulta",d:"adulti in 1-3 anni",e:"taglia adulta 6-20 cm secondo specie; vita media 5-10 anni"},
+    alimentazione:"Grilli, blatte e camole 1-2 volte a settimana (giovani) o ogni 7-14 giorni (adulti); acqua in una ciotola bassa o nebulizzazione per le specie tropicali.",
+    habitat:"Teca con substrato profondo per scavare, rifugi in corteccia; specie tropicali (Pandinus, Heterometrus) 25-28°C con umidità 70-80%; specie desertiche ambiente asciutto e caldo.",
+    segnaliAllarme:"Muffe bianche sul corpo, inattività prolungata fuori dalla muta, difficoltà a muoversi, addome sgonfio.",
+    comportamento:"Notturni e schivi; alla luce UV diventano fluorescenti.",
+    prevenzione:"Pulire gli avanzi di cibo per evitare muffe e acari; non tenere insieme specie diverse.",
+    carattere:"Pandinus e Heterometrus sono tranquilli; le specie desertiche possono essere velenose: solo per esperti.",
+    pesoAdulto:"Fino a 30 g (Pandinus imperator).",
+    attenzioni:"Alcune specie hanno veleno pericoloso per l'uomo: informarsi sempre prima dell'acquisto e sulle norme locali."
+  },
+  insetti:{
+    crescita:{a:"schiusa da uova o ooteche dopo settimane o mesi secondo specie",b:"ninfe (fasmidi, mantidi, blatte) o larve (coleotteri)",c:"5-9 mute fino all'adulto per le ninfe; i coleotteri passano per lo stadio di pupa",d:"l'ultima muta porta le ali nelle specie alate",e:"vita adulta da pochi mesi (mantidi) a 1-2 anni (blatte, alcuni fasmidi)"},
+    alimentazione:"Fasmidi: foglie fresche di rovo, edera, lampone, quercia, sostituite spesso. Mantidi: insetti vivi (moscerini, mosche, grilli) adatti alla taglia. Blatte: verdura, frutta e mangime secco. Larve di cetonie: terriccio di foglie e legno marcescente.",
+    habitat:"Teca ventilata, alta almeno 3 volte la lunghezza dell'insetto per mantidi e fasmidi (spazio per la muta appesi), 20-28°C, nebulizzazioni leggere secondo specie.",
+    segnaliAllarme:"Muta non riuscita (zampe deformate o insetto incastrato), immobilità prolungata, perdita di appetito, muffe nella teca.",
+    comportamento:"Fasmidi e insetti foglia si mimetizzano e si muovono poco; le mantidi cacciano all'agguato e sono cannibali (tenere separate).",
+    prevenzione:"Areazione adeguata per evitare muffe, foglie senza pesticidi, non toccare durante la muta.",
+    carattere:"Tranquilli; adatti anche ai bambini con la supervisione di un adulto.",
+    pesoAdulto:"Da meno di 1 g a qualche grammo (coleotteri rinoceronte fino a 30-40 g).",
+    attenzioni:"Non liberare mai insetti esotici in natura: alcune specie possono diventare invasive."
+  },
+  miriapodi:{
+    crescita:{a:"piccoli con pochi segmenti e 3 paia di zampe alla schiusa",b:"a ogni muta aggiungono segmenti e zampe",c:"si interrano per mutare",d:"crescita lenta",e:"adulti in 2-4 anni, vita fino a 7-10 anni"},
+    alimentazione:"Detritivori: foglie secche di latifoglie, legno marcescente, verdura e frutta in piccole quantità, fonte di calcio (osso di seppia).",
+    habitat:"Teca più larga che alta con substrato umido profondo (10-15 cm) di terriccio e foglie, 22-26°C, umidità alta.",
+    segnaliAllarme:"Acari in quantità sul corpo, immobilità fuori dal periodo di muta, segmenti scoloriti.",
+    comportamento:"Notturni e scavatori; se disturbati si arrotolano a spirale.",
+    prevenzione:"Substrato pulito e umido ma non fradicio, cibo fresco rimosso prima che ammuffisca.",
+    carattere:"Tranquilli e maneggiabili (i millepiedi, NON le scolopendre).",
+    pesoAdulto:"Fino a 30-40 g (millepiedi gigante africano).",
+    attenzioni:"Possono secernere un liquido irritante: lavarsi le mani dopo averli toccati."
+  },
+  crostacei_acqua:{
+    crescita:{a:"gamberetti nani: piccoli già formati di 1-2 mm schiusi dalle uova portate dalla femmina",b:"crescita per mute, ogni 1-3 settimane da giovani",c:"maturità in 2-5 mesi secondo specie",d:"mute più distanziate da adulti",e:"taglia adulta 2-3 cm (gamberetti), 10-15 cm (gamberi), vita 1-5 anni"},
+    alimentazione:"Mangimi specifici per gamberetti/gamberi, foglie di catappa e verdura sbollentata; in vasca matura brucano biofilm e alghe. Piccole quantità per non inquinare. Lumache: alghe, verdura e mangime con calcio.",
+    habitat:"Acquario maturato senza rame (tossico), 20-26°C, filtro con protezione per i piccoli, nascondigli e muschi; gamberi e granchi richiedono coperchio ben chiuso e, per i granchi semi-terrestri, una zona emersa.",
+    segnaliAllarme:"Morti durante la muta (anello bianco attorno al corpo), corpo lattiginoso, letargia improvvisa di molti esemplari (controllare subito l'acqua).",
+    comportamento:"Attivi giorno e notte; i gamberi grandi sono territoriali e predano pesci lenti e piante.",
+    prevenzione:"Parametri stabili, cambi d'acqua piccoli e frequenti, attenzione ai medicinali per pesci (molti sono tossici).",
+    carattere:"Pacifici i gamberetti nani; gamberi e granchi più aggressivi.",
+    pesoAdulto:"Da meno di 1 g (gamberetti) a 50-100 g (gamberi grandi).",
+    attenzioni:"Il gambero della Louisiana e il gambero marmorato sono specie invasive: in Italia ed UE la detenzione è vietata o regolamentata, verificare sempre le norme."
+  },
+  terrestri:{
+    crescita:{a:"piccoli molto delicati alla schiusa",b:"crescita per mute (paguri, isopodi) o del guscio (lumache)",c:"i paguri cambiano conchiglia man mano che crescono",d:"crescita lenta",e:"vita: isopodi 2-3 anni, lumache giganti 5-10 anni, paguri anche oltre 15 anni"},
+    alimentazione:"Verdura e frutta fresca, foglie secche, fonte di calcio sempre disponibile (osso di seppia); paguri: anche proteine (gamberetti essiccati) e due ciotole d'acqua, una dolce e una salata.",
+    habitat:"Teca con substrato profondo e umido (sabbia + fibra di cocco per i paguri, terriccio per lumache e isopodi), 22-27°C, umidità 70-80%; conchiglie di ricambio per i paguri.",
+    segnaliAllarme:"Paguro fuori dalla conchiglia, guscio della lumaca che si sfalda o si assottiglia, inattività prolungata.",
+    comportamento:"I paguri sono sociali e vanno tenuti in gruppo; le lumache si ritirano nel guscio se l'ambiente è troppo secco.",
+    prevenzione:"Umidità costante, calcio sempre disponibile, pulizia regolare degli avanzi.",
+    carattere:"Tranquilli e adatti all'osservazione.",
+    pesoAdulto:"Da pochi grammi a 200-300 g (lumaca gigante africana).",
+    attenzioni:"La lumaca gigante africana è considerata invasiva e in molti Paesi la detenzione è vietata: verificare le norme locali. Lavarsi sempre le mani dopo averla toccata."
+  }
+};
+
+const OVERRIDES = {
+  "Tarantola messicana dalle ginocchia rosse (Brachypelma hamorii)":{cat:"ragni",
+    crescita:{a:"spiderling di circa 5 mm",b:"mute ogni 3-4 settimane nel primo anno",c:"3-4 cm a 1 anno",d:"femmine adulte in 5-7 anni",e:"legspan adulto 12-14 cm; femmine fino a 25-30 anni"},
+    alimentazione:"Grilli o blatte di taglia adeguata, 1-2 a settimana per gli adulti; ciotolina d'acqua sempre piena.",
+    habitat:"Teca terricola (30x30 cm per un adulto), 5-8 cm di fibra di cocco asciutta con un angolo umido, rifugio in corteccia, 22-26°C.",
+    segnaliAllarme:"Zampe raccolte sotto il corpo, addome molto piccolo e raggrinzito, difficoltà nella muta.",
+    comportamento:"Tranquilla, passa molto tempo all'ingresso del rifugio; può lanciare peli urticanti se disturbata.",
+    prevenzione:"Non disturbare durante la muta, niente prede vive nella teca in quel periodo.",
+    carattere:"Docile e lenta, adatta ai principianti.",
+    pesoAdulto:"15-25 g.", attenzioni:"Specie protetta CITES (Appendice II): conservare la documentazione d'acquisto."
+  },
+  "Insetto stecco (Carausius morosus)":{cat:"insetti",
+    crescita:{a:"schiusa delle uova dopo 2-4 mesi a temperatura ambiente",b:"ninfe di 1-2 cm",c:"6 mute fino all'adulto",d:"adulto in 3-4 mesi",e:"8-10 cm, vita adulta 6-12 mesi"},
+    alimentazione:"Foglie fresche di rovo, edera o lampone, cambiate ogni 2-3 giorni; nebulizzare leggermente.",
+    habitat:"Teca ventilata alta almeno 30 cm, temperatura ambiente (20-25°C), rametti in un vasetto d'acqua chiuso (per evitare che i piccoli anneghino).",
+    segnaliAllarme:"Muta non riuscita con zampe perse o deformi, immobilità e perdita di colore.",
+    comportamento:"Si muove soprattutto di notte, di giorno resta immobile mimetizzato.",
+    prevenzione:"Foglie senza pesticidi, non sovraffollare.",
+    carattere:"Tranquillissimo, ottimo per bambini.",
+    pesoAdulto:"1-2 g.", attenzioni:"Si riproduce senza maschi (partenogenesi): controllare il numero di uova e non liberarli in natura."
+  },
+  "Gamberetto Red Cherry (Neocaridina davidi)":{cat:"crostacei_acqua",
+    crescita:{a:"la femmina porta 20-40 uova sotto l'addome per 3-4 settimane; nascono piccoli già formati di 1-2 mm",b:"5-8 mm a 1 mese",c:"colore rosso intenso da 2-3 mesi",d:"maturità a 3-4 mesi",e:"2-3 cm, vita 1-2 anni"},
+    alimentazione:"Biofilm e alghe della vasca, mangime per gamberetti 2-3 volte a settimana, verdura sbollentata, foglie di catappa.",
+    habitat:"Acquario maturato da almeno 20 litri, 20-26°C, pH 6,5-8, muschi e piante, filtro con spugna sull'aspirazione.",
+    segnaliAllarme:"Morti durante la muta, colore che si spegne in molti esemplari, gamberi che nuotano frenetici (problema nell'acqua).",
+    comportamento:"Pacifico e sempre attivo; si riproduce facilmente.",
+    prevenzione:"Niente rame, cambi d'acqua piccoli e frequenti con acqua alla stessa temperatura.",
+    carattere:"Pacifico, ideale per principianti.",
+    pesoAdulto:"Meno di 0,5 g.", attenzioni:"Molti pesci li mangiano: tenerli in vasca dedicata o con pesci molto piccoli e pacifici."
+  }
+};
+
+function getSpeciesData(name, explicitPetType){
+  if(OVERRIDES[name]) return {name, custom:true, ...OVERRIDES[name]};
+  const cat = resolveCategory(name, explicitPetType);
+  const d = CAT_DEFAULTS[cat] || CAT_DEFAULTS.insetti;
+  return {name, custom:false, cat,
+    crescita:d.crescita, alimentazione:d.alimentazione, habitat:d.habitat,
+    segnaliAllarme:d.segnaliAllarme, comportamento:d.comportamento, prevenzione:d.prevenzione,
+    carattere:d.carattere, pesoAdulto:d.pesoAdulto, attenzioni:d.attenzioni};
+}
+function resolveCategory(name, petType){
+  if(SPECIES_CAT[name]) return SPECIES_CAT[name];
+  return guessCategoryFromText(name, petType);
+}
+function guessCategoryFromText(txt, petType){
+  const t = txt.toLowerCase();
+  if(/scorpion/.test(t)) return "scorpioni";
+  if(/tarantol|ragno|aracn/.test(t)) return "ragni";
+  if(/millepied|miriapod|scolopendr/.test(t)) return "miriapodi";
+  if(/paguro|isopod|lumaca gigante|achatina|chiocciol/.test(t)) return "terrestri";
+  if(/gamber|granchi|lumaca|ampullar|crostace/.test(t)) return "crostacei_acqua";
+  if(/insett|stecco|fasmid|mantid|blatt|coleott|scarab/.test(t)) return "insetti";
+  return petType === 'gatto' ? "crostacei_acqua" : "insetti";
+}
+
+/* =======================================================================
+   STATO APPLICAZIONE
+   ======================================================================= */
+const state = {
+  currentView:"dati",
+  selectedSpecies:null,      // {name, cat, custom, ...}
+  infoStage:"Gatto",
+  sessionTipo:"Cane",      // 'adulto' | 'pullo'
+  entities:[],               // sessione corrente non ancora salvata: {id, tipo, species, peso, note, cites}
+  history:[],                // esemplari salvati: {id, tipo, label, species, cites, venduto, createdAt, pesoLog:[], pastiLog:[]}
+  timer:null                 // {target, hours, start, fired}
+};
+let uidCounter = 1;
+let openFolders = new Set();
+let timerHandle = null;
+
+/* dati fisici vuoti di default per un nuovo soggetto */
+function emptyCites(){
+  return {
+    microchip:"", taglia:"", mantello:"", segniParticolari:"", sterilizzato:false,
+    nonnoPaterno:"", nonnaPaterna:"", nonnoMaterno:"", nonnaMaterna:"",
+    padre:"", madre:""
+  };
+}
+
+/* =======================================================================
+   PERSISTENZA (localStorage del browser)
+   ======================================================================= */
+const STORAGE_KEY = "nido_allevamento_v2_invertebrati";
+
+function buildStatePayload(){
+  return {
+    selectedSpecies: state.selectedSpecies,
+    sessionTipo: state.sessionTipo,
+    entities: state.entities,
+    history: state.history,
+    timer: state.timer,
+    uidCounter: uidCounter,
+    entityCount: document.getElementById('entityCount') ? document.getElementById('entityCount').value : ""
+  };
+}
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(buildStatePayload()));
+  }catch(e){
+    console.error("Impossibile salvare i dati in locale:", e);
+  }
+  /* propaga anche sul cloud (se l'utente è loggato); con un piccolo debounce
+     per non inviare una richiesta di rete ad ogni singola battitura */
+  scheduleSaveStateToCloud();
+}
+
+/* applica un payload di stato (locale o dal cloud) all'oggetto state corrente e ridisegna la UI */
+function applyStatePayload(saved){
+  if(!saved) return;
+
+  state.selectedSpecies = saved.selectedSpecies || null;
+  state.sessionTipo = FIXED_TIPO || saved.sessionTipo || "adulto";
+  state.entities = saved.entities || [];
+  state.history = saved.history || [];
+  state.timer = saved.timer || null;
+  uidCounter = saved.uidCounter || 1;
+
+  /* compatibilità con storico salvato prima dell'introduzione di extraInfo */
+  state.history.forEach(h=>{
+    if(!h.extraInfo){ h.extraInfo = []; }
+  });
+
+  if(state.selectedSpecies){
+    renderChip();
+    renderInfoBar();
+  }
+  setTipoButtons(state.sessionTipo);
+  if(saved.entityCount) document.getElementById('entityCount').value = saved.entityCount;
+  if(state.entities.length) renderEntities();
+  renderHistory();
+  restoreTimer();
+}
+
+function loadState(){
+  let raw;
+  try{ raw = localStorage.getItem(STORAGE_KEY); }catch(e){ raw = null; }
+  if(!raw) return;
+  let saved;
+  try{ saved = JSON.parse(raw); }catch(e){ return; }
+  if(!saved) return;
+  applyStatePayload(saved);
+}
+
+/* =======================================================================
+   NAVIGAZIONE TOP BAR
+   ======================================================================= */
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    btn.style.animation='none'; void btn.offsetWidth; btn.style.animation='';
+    const view = btn.dataset.view;
+    state.currentView = view;
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('visible'));
+    document.getElementById('view-'+view).classList.add('visible');
+    if(view==='storico') renderHistory();
+    if(view==='info') renderInfoBar();
+  });
+});
+
+/* =======================================================================
+   RICERCA SPECIE — barra unica (elenco + specie libera) — usata 2 volte
+   ======================================================================= */
+function setupSpeciesSearch(inputEl, dropdownEl, chipWrapEl){
+  function currentPetType(){
+    const btnCane = document.getElementById('tipoBtnAdulto');
+    const btnGatto = document.getElementById('tipoBtnPullo');
+    if(btnGatto && btnGatto.classList.contains('active')) return 'gatto';
+    if(btnCane && btnCane.classList.contains('active')) return 'cane';
+    return 'cane'; // default se per qualche motivo nessuno dei due risulta attivo
+  }
+  function buildDropdown(filter){
+    const f = (filter||"").trim().toLowerCase();
+    let html = "";
+    const petType = currentPetType();
+    const list = PET_BREEDS[petType] || [];
+    const items = list.filter(s=>s.toLowerCase().includes(f));
+    if(items.length){
+      html += `<div class="dd-cat">${petType==='gatto' ? '🦐 Crostacei e molluschi' : '🕷️ Insetti e aracnidi'}</div>`;
+      items.forEach(s=>{
+        html += `<div class="dd-item" data-name="${s}" data-cat="${petType}">${s}</div>`;
+      });
+    }
+    if(f){
+      const exact = list.some(s=>s.toLowerCase()===f);
+      if(!exact){
+        html += `<div class="dd-item custom" data-name="${inputEl.value.trim()}" data-cat="${petType}">✎ Usa "${inputEl.value.trim()}" come specie non in elenco</div>`;
+      }
+    }
+    if(html===""){ html = `<div class="dd-item" style="color:var(--text-light);cursor:default;">Inizia a scrivere il nome della razza...</div>`; }
+    dropdownEl.innerHTML = html;
+    dropdownEl.querySelectorAll('.dd-item[data-name]').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        const nm = el.dataset.name;
+        if(!nm) return;
+        selectSpecies(nm, el.dataset.cat || null);
+        dropdownEl.classList.remove('open');
+        inputEl.value = nm;
+      });
+    });
+  }
+  inputEl.addEventListener('focus', ()=>{ buildDropdown(inputEl.value); dropdownEl.classList.add('open'); });
+  inputEl.addEventListener('input', ()=>{ buildDropdown(inputEl.value); dropdownEl.classList.add('open'); const w=document.getElementById('warnSpecie'); if(w) w.classList.remove('show'); });
+  inputEl.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter'){
+      e.preventDefault();
+      const v = inputEl.value.trim();
+      if(v){ selectSpecies(v, null); dropdownEl.classList.remove('open'); }
+    }
+  });
+  document.addEventListener('click', (e)=>{
+    if(!e.target.closest('.search-box') || (!inputEl.contains(e.target) && e.target.closest('.search-box')!==inputEl.closest('.search-box'))){
+      if(!inputEl.closest('.search-box').contains(e.target)) dropdownEl.classList.remove('open');
+    }
+  });
+}
+setupSpeciesSearch(document.getElementById('speciesSearch'), document.getElementById('speciesDropdown'));
+setupSpeciesSearch(document.getElementById('speciesSearchInfo'), document.getElementById('speciesDropdownInfo'));
+
+function selectSpecies(name, cat){
+  state.selectedSpecies = getSpeciesData(name, cat);
+  document.getElementById('speciesSearch').value = state.selectedSpecies.name;
+  document.getElementById('speciesSearchInfo').value = state.selectedSpecies.name;
+  renderChip();
+  renderInfoBar();
+  saveState();
+}
+function renderChip(){
+  const html = state.selectedSpecies
+    ? `<div class="selected-chip"> ${state.selectedSpecies.name}<span class="x" data-clear="1">✕</span></div>`
+    : "";
+  ['selectedChipWrap','selectedChipWrapInfo'].forEach(id=>{
+    const wrap = document.getElementById(id);
+    if(!wrap) return;
+    wrap.innerHTML = html;
+    const x = wrap.querySelector('[data-clear]');
+    if(x) x.addEventListener('click', ()=>{
+      state.selectedSpecies=null; renderChip();
+      document.getElementById('infoOuter').style.display='none';
+      document.getElementById('infoEmpty').style.display='block';
+      document.getElementById('speciesSearch').value="";
+      document.getElementById('speciesSearchInfo').value="";
+      saveState();
+    });
+  });
+  updateSpecieWarning();
+}
+function updateSpecieWarning(){
+  const w = document.getElementById('warnSpecie');
+  if(w && state.selectedSpecies) w.classList.remove('show');
+}
+function showSpecieWarning(){
+  const w = document.getElementById('warnSpecie');
+  if(w) w.classList.add('show');
+}
+
+/* -------- barra scorrevole info (in "Info Specie") -------- */
+document.querySelectorAll('.info-tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.info-tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    state.infoStage = t.dataset.stage;
+    document.getElementById('infoScrollPullo').style.display = state.infoStage==='pullo' ? 'flex':'none';
+    document.getElementById('infoScrollAdulto').style.display = state.infoStage==='adulto' ? 'flex':'none';
+  });
+});
+
+function renderInfoBar(){
+  const sp = state.selectedSpecies;
+  const outer = document.getElementById('infoOuter');
+  const empty = document.getElementById('infoEmpty');
+  if(!sp){ if(outer) outer.style.display='none'; if(empty) empty.style.display='block'; return; }
+  if(empty) empty.style.display='none';
+  if(outer) outer.style.display='block';
+  const p = document.getElementById('infoScrollPullo');
+  p.innerHTML = `
+    <div class="info-card"><h4>Alla nascita/schiusa</h4><div class="big" style="font-size:1.05rem;">${sp.crescita.a}</div></div>
+    <div class="info-card"><h4>A 1 mese</h4><div class="big" style="font-size:1.05rem;">${sp.crescita.b}</div></div>
+    <div class="info-card"><h4>A 2-6 mesi</h4><div class="big" style="font-size:1rem;">${sp.crescita.c}</div></div>
+    <div class="info-card"><h4>Sviluppo successivo</h4><div class="big" style="font-size:1rem;">${sp.crescita.d}</div></div>
+    <div class="info-card wide"><h4>Quando raggiunge la taglia adulta</h4><p>${sp.crescita.e}</p></div>
+    <div class="info-card wide"><h4>Alimentazione</h4><p>${sp.alimentazione}</p></div>
+    <div class="info-card wide"><h4>Teca o acquario e parametri</h4><p>${sp.habitat}</p></div>
+    <div class="info-card wide"><h4>Segnali di allarme</h4><p>${sp.segnaliAllarme}</p></div>
+    <div class="info-card wide"><h4>Prevenzione e controlli</h4><p>${sp.prevenzione}</p></div>
+  `;
+  const a = document.getElementById('infoScrollAdulto');
+  a.innerHTML = `
+    <div class="info-card wide"><h4>Carattere e comportamento</h4><p>${sp.carattere}</p><p>${sp.comportamento}</p></div>
+    <div class="info-card"><h4>Peso/taglia adulta</h4><div class="big" style="font-size:1.05rem;">${sp.pesoAdulto}</div></div>
+    <div class="info-card wide"><h4>Attenzioni particolari</h4><p>${sp.attenzioni}</p></div>
+  `;
+}
+
+/* =======================================================================
+   SESSIONE: scelta Adulto / Pullo
+   ======================================================================= */
+function setTipoButtons(tipo){
+  if(FIXED_TIPO) tipo = FIXED_TIPO;
+  document.getElementById('tipoBtnAdulto').classList.toggle('active', tipo==='adulto');
+  document.getElementById('tipoBtnPullo').classList.toggle('active', tipo==='pullo');
+}
+document.getElementById('tipoBtnAdulto').addEventListener('click', ()=>{
+  state.sessionTipo='adulto'; setTipoButtons('adulto'); saveState();
+  clearSpeciesIfWrongPetType('cane');
+});
+document.getElementById('tipoBtnPullo').addEventListener('click', ()=>{
+  state.sessionTipo='pullo'; setTipoButtons('pullo'); saveState();
+  clearSpeciesIfWrongPetType('gatto');
+});
+/* se si cambia Cane/Gatto e la specie selezionata apparteneva all'altro elenco,
+   la ripulisce per evitare incoerenze (es. una razza di gatto mentre è attivo "Cane") */
+function clearSpeciesIfWrongPetType(newPetType){
+  if(!state.selectedSpecies) return;
+  const otherList = PET_BREEDS[newPetType==='cane' ? 'gatto' : 'cane'] || [];
+  const thisList = PET_BREEDS[newPetType] || [];
+  const wasOnlyInOtherList = otherList.includes(state.selectedSpecies.name) && !thisList.includes(state.selectedSpecies.name);
+  if(wasOnlyInOtherList){
+    state.selectedSpecies = null;
+    document.getElementById('speciesSearch').value = "";
+    document.getElementById('speciesSearchInfo').value = "";
+    renderChip();
+    saveState();
+  }
+}
+
+/* =======================================================================
+   GENERAZIONE SCHEDE (unica per adulti e pulli)
+   ======================================================================= */
+document.getElementById('entityCount').addEventListener('input', ()=>{
+  hideFieldWarn('warnCount','fieldEntityCount');
+});
+document.getElementById('btnGenerate').addEventListener('click', ()=>{
+  const n = parseInt(document.getElementById('entityCount').value)||0;
+  if(n<=0){
+    showFieldWarn('warnCount','fieldEntityCount');
+    document.getElementById('entityCount').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  hideFieldWarn('warnCount','fieldEntityCount');
+  if(!state.selectedSpecies){
+    showSpecieWarning();
+    document.getElementById('speciesSearch').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  updateSpecieWarning();
+  if(n>60){ showToast("Numero massimo consentito: 60."); return; }
+  const tipoAttivo = document.getElementById('tipoBtnPullo').classList.contains('active') ? 'pullo' : 'adulto';
+  state.sessionTipo = tipoAttivo;
+  state.entities = [];
+  for(let i=0;i<n;i++){
+    state.entities.push({
+      id: uidCounter++,
+      tipo: tipoAttivo,
+      species: state.selectedSpecies.name,
+      nome:"", dataNascita:"", genere:"",
+      peso:"", note:"",
+      cites: emptyCites(),
+      extraInfo: []
+    });
+  }
+  renderEntities();
+  saveState();
+});
+
+function renderEntities(){
+  const grid = document.getElementById('entitiesGrid');
+  grid.innerHTML = state.entities.map((e,idx)=>{
+    const tipoLabel = e.tipo==='pullo' ? 'Crostaceo / mollusco' : 'Insetto / aracnide';
+    const tipoIcon = e.tipo==='pullo' ? '🦐' : '🕷️';
+    return `
+    <div class="chick-card" data-id="${e.id}">
+      <h3>${tipoIcon} Esemplare #${idx+1} <span class="sub">(${e.species} · ${tipoLabel})</span></h3>
+      <div class="grp"><label>Nome</label><input type="text" data-field="nome" data-id="${e.id}" placeholder="es. Fido" value="${e.nome||''}"></div>
+      <div class="grp"${FIXED_TIPO ? ' style="display:none"' : ''}><label>Tipo</label>
+        <select data-field="tipo" data-id="${e.id}">
+          <option value="adulto" ${e.tipo==='adulto'?'selected':''}>Insetto / aracnide</option>
+          <option value="pullo" ${e.tipo==='pullo'?'selected':''}>Crostaceo / mollusco</option>
+        </select>
+      </div>
+      <div class="grp"><label>Specie</label><input type="text" data-field="species" data-id="${e.id}" placeholder="es. Grammostola rosea" value="${e.species}"></div>
+      <div class="grp"><label>Data di nascita</label><input type="date" data-field="dataNascita" data-id="${e.id}" value="${e.dataNascita||''}"></div>
+      <div class="grp"><label>Genere</label>
+        <select data-field="genere" data-id="${e.id}">
+          <option value="" ${e.genere?'':'selected'}>Non specificato</option>
+          <option value="maschio" ${e.genere==='maschio'?'selected':''}>Maschio</option>
+          <option value="femmina" ${e.genere==='femmina'?'selected':''}>Femmina</option>
+        </select>
+      </div>
+      <div class="grp"><label>Peso attuale (g)</label><input type="number" min="0" step="0.1" data-field="peso" data-id="${e.id}" value="${e.peso}"></div>
+      <div class="grp"><label>Note (salute / comportamento)</label><input type="text" data-field="note" data-id="${e.id}" value="${e.note}"></div>
+      ${citesPanelHTML(e.id, "Esemplare #"+(idx+1), e.cites, e.extraInfo)}
+    </div>
+  `;
+  }).join("");
+  attachCardHandlers(grid, state.entities);
+}
+
+/* =======================================================================
+   GESTIONE CAMPI SCHEDA
+   ======================================================================= */
+function attachCardHandlers(grid, list){
+  grid.querySelectorAll('input[data-field]:not([data-cites]), select[data-field]:not([data-cites])').forEach(inp=>{
+    inp.addEventListener('input', (e)=>{
+      const id = parseInt(e.target.dataset.id);
+      const field = e.target.dataset.field;
+      const item = list.find(x=>x.id===id);
+      if(item){
+        item[field] = e.target.value;
+        if(field==='dataNascita' || field==='nome' || field==='species'){
+          syncBirthdayForSource('ent-'+id, item);
+        }
+      }
+      saveState();
+      if(field==='tipo') renderEntities();
+    });
+  });
+  grid.querySelectorAll('[data-cites]').forEach(inp=>{
+    inp.addEventListener('input', (e)=>{
+      const id = parseInt(e.target.dataset.id);
+      const field = e.target.dataset.field;
+      const item = list.find(x=>x.id===id);
+      if(item) item.cites[field] = e.target.value;
+      saveState();
+    });
+  });
+  grid.querySelectorAll('[data-cites-checkbox]').forEach(inp=>{
+    inp.addEventListener('change', (e)=>{
+      const id = parseInt(e.target.dataset.id);
+      const field = e.target.dataset.field;
+      const item = list.find(x=>x.id===id);
+      if(item) item.cites[field] = e.target.checked;
+      saveState();
+    });
+  });
+  grid.querySelectorAll('.cites-toggle').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.id;
+      const panel = document.getElementById('cites-'+id);
+      const open = panel.classList.toggle('open');
+      btn.classList.toggle('on', open);
+      btn.textContent = open ? '🩺 Dati fisici (facoltativo) — nascondi' : '🩺 Dati fisici (facoltativo)';
+    });
+  });
+  grid.querySelectorAll('[data-act="addextra"]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = parseInt(btn.dataset.id);
+      const item = list.find(x=>x.id===id);
+      const labelInp = grid.querySelector(`.extra-label-input[data-extra-id="${id}"]`);
+      const valueInp = grid.querySelector(`.extra-value-input[data-extra-id="${id}"]`);
+      const label = labelInp.value.trim();
+      const value = valueInp.value.trim();
+      if(!label || !value){ showToast("Inserisci nome e valore della caratteristica."); return; }
+      if(item){
+        if(!item.extraInfo) item.extraInfo=[];
+        item.extraInfo.push({label, value});
+        saveState();
+        renderEntities();
+      }
+    });
+  });
+  grid.querySelectorAll('[data-act="delextra"]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = parseInt(btn.dataset.id);
+      const idx = parseInt(btn.dataset.idx);
+      const item = list.find(x=>x.id===id);
+      if(item && item.extraInfo){ item.extraInfo.splice(idx,1); saveState(); renderEntities(); }
+    });
+  });
+}
+
+function citesHasData(c){
+  if(!c) return false;
+  return Object.values(c).some(v=>v && String(v).trim()!=="");
+}
+
+/* pannello Dati fisici + caratteristiche extra + albero genealogico (struttura invariata) */
+function citesPanelHTML(id, childLabel, cites, extraInfo){
+  const c = cites || emptyCites();
+  const extra = extraInfo || [];
+  const isOpen = citesHasData(c) || extra.length>0;
+  const extraListHtml = extra.map((x,i)=>`<div class="hist-row">
+        <span class="hk">📌 ${x.label}</span>
+        <span class="hv">${x.value} <button type="button" class="mini-btn del" data-act="delextra" data-id="${id}" data-idx="${i}">🗑</button></span>
+      </div>`).join("");
+  return `
+    <button type="button" class="cites-toggle${isOpen?' on':''}" data-id="${id}">🩺 Dati fisici (facoltativo)${isOpen?' — nascondi':''}</button>
+    <div class="cites-panel${isOpen?' open':''}" id="cites-${id}">
+      <h4>Dati fisici</h4>
+      <div class="cites-grid">
+        <div class="grp"><label>Identificativo / lotto</label><input data-cites="1" data-field="microchip" data-id="${id}" placeholder="es. Lotto 2026-03" value="${c.microchip}"></div>
+        <div class="grp"><label>Taglia</label>
+          <select data-cites="1" data-field="taglia" data-id="${id}">
+            <option value="" ${c.taglia===""?"selected":""}>Non specificata</option>
+            <option value="piccola" ${c.taglia==="piccola"?"selected":""}>Piccola</option>
+            <option value="media" ${c.taglia==="media"?"selected":""}>Media</option>
+            <option value="grande" ${c.taglia==="grande"?"selected":""}>Grande</option>
+            <option value="gigante" ${c.taglia==="gigante"?"selected":""}>Gigante</option>
+          </select>
+        </div>
+        <div class="grp"><label>Livrea / colorazione</label><input data-cites="1" data-field="mantello" data-id="${id}" placeholder="es. Rosa, ginocchia rosse" value="${c.mantello}"></div>
+        <div class="grp"><label>Segni particolari</label><input data-cites="1" data-field="segniParticolari" data-id="${id}" placeholder="es. Macchia bianca sul petto" value="${c.segniParticolari}"></div>
+      </div>
+      <label class="grp-checkbox"><input type="checkbox" data-cites-checkbox="1" data-field="sterilizzato" data-id="${id}" ${c.sterilizzato?'checked':''}> Sterilizzato / Castrato</label>
+      <h4>Caratteristiche e note aggiuntive</h4>
+      <div class="extra-list">${extraListHtml}</div>
+      <div class="extra-add-form">
+        <input type="text" class="extra-label-input" data-extra-id="${id}" placeholder="Caratteristica (es. Allergie, colore occhi...)">
+        <input type="text" class="extra-value-input" data-extra-id="${id}" placeholder="Valore o nota">
+        <button type="button" class="mini-btn edit" data-act="addextra" data-id="${id}">➕ Aggiungi caratteristica/nota</button>
+      </div>
+      <h4>Albero genealogico</h4>
+      <div class="family-tree">
+        <div class="tree-row">
+          <div class="tree-side paterno">
+            <span class="side-label">Lato paterno</span>
+            <div class="tree-pair">
+              <input class="cites-input-xs" data-cites="1" data-field="nonnoPaterno" data-id="${id}" placeholder="Nonno paterno" value="${c.nonnoPaterno}">
+              <input class="cites-input-xs" data-cites="1" data-field="nonnaPaterna" data-id="${id}" placeholder="Nonna paterna" value="${c.nonnaPaterna}">
+            </div>
+            <div class="tree-arrow">▼</div>
+            <input class="cites-input-xs" data-cites="1" data-field="padre" data-id="${id}" placeholder="Padre" value="${c.padre}">
+          </div>
+          <div class="tree-side materno">
+            <span class="side-label">Lato materno</span>
+            <div class="tree-pair">
+              <input class="cites-input-xs" data-cites="1" data-field="nonnoMaterno" data-id="${id}" placeholder="Nonno materno" value="${c.nonnoMaterno}">
+              <input class="cites-input-xs" data-cites="1" data-field="nonnaMaterna" data-id="${id}" placeholder="Nonna materna" value="${c.nonnaMaterna}">
+            </div>
+            <div class="tree-arrow">▼</div>
+            <input class="cites-input-xs" data-cites="1" data-field="madre" data-id="${id}" placeholder="Madre" value="${c.madre}">
+          </div>
+        </div>
+        <div class="tree-arrow">▼</div>
+        <div class="tree-child">🐾 ${childLabel} (questo esemplare)</div>
+      </div>
+    </div>
+  `;
+}
+
+/* =======================================================================
+   TIMER PROMEMORIA (con notifica)
+   ======================================================================= */
+function fmtTime(d){ return d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}); }
+function fmtDateTime(d){ return d.toLocaleString('it-IT'); }
+
+async function ensureNotifPermission(){
+  if(!('Notification' in window)) return false;
+  if(Notification.permission==='granted') return true;
+  if(Notification.permission==='denied') return false;
+  const res = await Notification.requestPermission();
+  return res==='granted';
+}
+
+const APP_ICON_DATA_URI = "img/favicon-192.png";
+
+async function fireTimerNotification(){
+  const title = "BirdLine ⏱️ Timer scaduto";
+  const body = "Il tempo impostato è terminato: controlla i tuoi esemplari.";
+  try{
+    let shown = false;
+    if('serviceWorker' in navigator){
+      try{
+        const reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((_,rej)=>setTimeout(()=>rej(new Error('sw-timeout')), 1500))
+        ]);
+        if(reg && reg.showNotification){
+          await reg.showNotification(title, {body, icon:APP_ICON_DATA_URI, vibrate:[200,100,200]});
+          shown = true;
+        }
+      }catch(swErr){ /* service worker non disponibile: uso il fallback qui sotto */ }
+    }
+    if(!shown && 'Notification' in window && Notification.permission==='granted'){
+      new Notification(title, {body, icon:APP_ICON_DATA_URI});
+      shown = true;
+    }
+  }catch(err){ console.error("Notifica non disponibile:", err); }
+  showToast("⏱️ Timer scaduto!");
+  if(state.timer){ state.timer.fired = true; saveState(); }
+  document.getElementById('timerStatus').textContent = "";
+}
+
+function scheduleTimer(){
+  if(!state.timer || state.timer.fired) return;
+  const remaining = state.timer.target - Date.now();
+  if(remaining<=0){
+    fireTimerNotification();
+    return;
+  }
+  if(timerHandle) clearTimeout(timerHandle);
+  timerHandle = setTimeout(fireTimerNotification, remaining);
+  const targetDate = new Date(state.timer.target);
+  document.getElementById('timerStatus').textContent = `🔔 Promemoria attivo: ti avviso alle ${fmtTime(targetDate)} (${fmtDateTime(targetDate)}).`;
+}
+
+function restoreTimer(){
+  if(!state.timer || state.timer.fired) return;
+  scheduleTimer();
+}
+
+document.getElementById('timerHours').addEventListener('input', ()=>{
+  hideFieldWarn('warnTimer','fieldTimerHours');
+});
+document.getElementById('btnTimerSet').addEventListener('click', async ()=>{
+  const hours = parseFloat(document.getElementById('timerHours').value);
+  if(!hours || hours<=0){
+    showFieldWarn('warnTimer','fieldTimerHours');
+    document.getElementById('timerHours').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  hideFieldWarn('warnTimer','fieldTimerHours');
+  const startVal = document.getElementById('timerStart').value;
+  const now = new Date();
+  let startDate = new Date();
+  if(startVal){
+    const [hh,mm] = startVal.split(':').map(Number);
+    startDate.setHours(hh, mm, 0, 0);
+  }
+  const target = startDate.getTime() + hours*3600*1000;
+  await ensureNotifPermission();
+  state.timer = {target, hours, start:startVal||fmtTime(now), fired:false};
+  saveState();
+  scheduleTimer();
+  showToast("Timer impostato!");
+});
+
+document.getElementById('btnTimerClear').addEventListener('click', ()=>{
+  if(!state.timer){ showToast("Nessun timer attivo."); return; }
+  if(timerHandle){ clearTimeout(timerHandle); timerHandle=null; }
+  state.timer = null;
+  document.getElementById('timerHours').value="";
+  document.getElementById('timerStart').value="";
+  document.getElementById('timerStatus').textContent="";
+  hideFieldWarn('warnTimer','fieldTimerHours');
+  saveState();
+  showToast("Timer eliminato.");
+});
+
+/* =======================================================================
+   SALVA / ELIMINA
+   ======================================================================= */
+document.getElementById('btnSave').addEventListener('click', ()=>{
+  if(state.entities.length===0){
+    showActionWarn('warnSave', "⚠️ Non ci sono schede da salvare. Genera prima i dati.");
+    return;
+  }
+  hideActionWarn('warnSave');
+
+  state.entities.forEach((e,idx)=>{
+    const newId = uidCounter++;
+    const nomeVisualizzato = e.nome && e.nome.trim() ? e.nome.trim() : "Esemplare #"+(idx+1);
+    state.history.push({
+      id: newId,
+      tipo: e.tipo,
+      label: nomeVisualizzato,
+      nome: e.nome || "",
+      species: e.species,
+      dataNascita: e.dataNascita || "",
+      genere: e.genere || "",
+      cites: {...e.cites},
+      venduto:false,
+      note: e.note || "",
+      createdAt: Date.now(),
+      pesoLog: e.peso ? [{value:e.peso, ts:Date.now()}] : [],
+      pastiLog: [],
+      extraInfo: e.extraInfo ? [...e.extraInfo] : []
+    });
+    removeBirthday('ent-'+e.id);
+    if(e.dataNascita){
+      setBirthday('hist-'+newId, e.dataNascita, nomeVisualizzato, e.species);
+    }
+  });
+  state.entities = [];
+  document.getElementById('entitiesGrid').innerHTML="";
+  document.getElementById('entityCount').value="";
+  flashButton('btnSave', '✅ Salvato!');
+  renderHistory();
+  saveState();
+});
+
+document.getElementById('btnDeleteAll').addEventListener('click', ()=>{
+  if(state.entities.length===0){ showToast("Non ci sono schede da svuotare."); return; }
+  showConfirm("Svuotare tutte le schede inserite? Lo storico salvato non verrà toccato. Questa azione non è reversibile.", ()=>{
+    state.entities.forEach(e=>removeBirthday('ent-'+e.id));
+    state.entities = [];
+    document.getElementById('entitiesGrid').innerHTML="";
+    document.getElementById('entityCount').value="";
+    saveState();
+    flashButton('btnDeleteAll', '🗑️ Svuotato');
+    showToast("Le schede sono state svuotate.");
+  });
+});
+
+function flashButton(id, text){
+  const btn = document.getElementById(id);
+  const original = btn.innerHTML;
+  btn.innerHTML = text;
+  btn.style.transform='scale(0.95)';
+  setTimeout(()=>{ btn.innerHTML=original; btn.style.transform=''; }, 900);
+}
+
+/* =======================================================================
+   STORICO (layout verticale, giorni automatici, aggiungi pasto/peso)
+   ======================================================================= */
+function cssEscape(s){ return String(s).replace(/[^a-zA-Z0-9_-]/g,'_'); }
+
+function computeGiorni(h){
+  const baseline = (h.giorniIniziali!=null && h.giorniIniziali>0) ? h.giorniIniziali : 1;
+  const elapsed = Math.floor((Date.now() - h.createdAt) / 86400000);
+  const days = baseline + elapsed;
+  return days<1 ? 1 : days;
+}
+function currentPeso(h){
+  if(!h.pesoLog || h.pesoLog.length===0) return "-";
+  return h.pesoLog[h.pesoLog.length-1].value;
+}
+
+function renderHistory(){
+  const wrap = document.getElementById('historyWrap');
+  if(state.history.length===0){
+    wrap.innerHTML = `<div class="empty"><span class="egg">📭</span>Nessun dato ancora salvato.<br>Vai su "Inserimento dati", genera le schede e premi "Salva dati".</div>`;
+    return;
+  }
+  wrap.innerHTML = state.history.map((h,idx)=>renderFolderCard(h, idx+1)).join("");
+  attachHistoryHandlers();
+}
+
+/* cartella chiusa: mostra solo numero (in base alla posizione attuale), specie e stato */
+function renderFolderCard(h, numero){
+  const isOpen = openFolders.has(h.id);
+  return `<div class="hist-folder ${isOpen?'open':''}" data-hid="${h.id}">
+    <div class="folder-head" data-act="togglefolder" data-hid="${h.id}">
+      <div class="folder-left">
+        <div class="folder-icon-wrap">
+          ${h.photo ? `<img class="folder-photo" src="${h.photo}" alt="Foto">` : `<span class="folder-icon">📁</span>`}
+          <button type="button" class="folder-photo-btn" data-act="addphoto" data-hid="${h.id}" title="${h.photo?'Cambia foto':'Aggiungi foto dalla galleria'}">📷</button>
+        </div>
+        <div>
+          <div class="folder-title">Cartella #${numero} <span class="badge ${h.venduto?'✓':'attivo'}">${h.venduto?'✓':'In struttura'}</span></div>
+          <div class="folder-sub">${h.tipo==='pullo'?'🦐':'🕷️'} ${h.species} · ${h.label}</div>
+        </div>
+      </div>
+      <span class="folder-chevron">${isOpen?'▲':'▼'}</span>
+    </div>
+    ${isOpen ? renderHistoryCard(h) : ''}
+  </div>`;
+}
+
+/* cartella aperta: tutti i dati dell'esemplare + azioni */
+function renderHistoryCard(h){
+  const hasCites = citesHasData(h.cites);
+  const pasti = (h.pastiLog||[]).slice().reverse();
+  const pastiHtml = pasti.length
+    ? pasti.map(p=>`<div class="pasto-item"><span>🕐 ${p.orario}${p.date?` · ${p.date}`:''}</span><span>${p.ml} ml${p.temp?` · ${p.temp}°C`:''}</span></div>`).join("")
+    : `<div class="pasto-item empty">Nessun pasto registrato.</div>`;
+  const extraHtml = (h.extraInfo||[]).map((x,i)=>`<div class="hist-row">
+        <span class="hk">📌 ${x.label}</span>
+        <span class="hv">${x.value} <button class="mini-btn del" data-act="delinfo" data-hid="${h.id}" data-idx="${i}">🗑</button></span>
+      </div>`).join("");
+  return `<div class="hist-body-wrap">
+    <div class="hist-head">
+      <div>
+        <div class="name">${h.tipo==='pullo'?'🦐':'🕷️'} ${h.label} <span class="badge ${h.venduto?'✓':'attivo'}">${h.venduto?'✓':'In struttura'}</span></div>
+        <div class="species">${h.species}</div>
+      </div>
+      ${hasCites ? `<button class="mini-btn edit" data-act="cites" data-hid="${h.id}">🩺 Dati fisici</button>` : ''}
+    </div>
+    <div class="hist-body">
+      ${h.dataNascita ? `<div class="hist-row">
+        <span class="hk">🎂 Data di nascita</span>
+        <span class="hv">${h.dataNascita}</span>
+      </div>` : ''}
+      ${h.genere ? `<div class="hist-row">
+        <span class="hk">⚥ Genere</span>
+        <span class="hv">${h.genere==='maschio'?'Maschio':h.genere==='femmina'?'Femmina':h.genere}</span>
+      </div>` : ''}
+      <div class="hist-row">
+        <span class="hk">⚖️ Peso attuale</span>
+        <span class="hv">${currentPeso(h)} kg <button class="mini-btn edit" data-act="addpeso" data-hid="${h.id}">➕ Aggiungi peso</button></span>
+      </div>
+      <div class="pasti-wrap">
+        <div class="hist-row" style="border-bottom:none;padding-bottom:0;">
+          <span class="hk">🍽️ Pasti</span>
+          <button class="mini-btn edit" data-act="addpasto" data-hid="${h.id}">➕ Aggiungi pasto</button>
+        </div>
+        <div class="pasti-list">${pastiHtml}</div>
+      </div>
+      ${h.note ? `<div class="hist-row"><span class="hk">📝 Note</span><span class="hv">${h.note}</span></div>` : ''}
+      ${extraHtml}
+    </div>
+    <div class="hist-actions">
+      <button class="mini-btn edit" data-act="addinfo" data-hid="${h.id}">➕ Aggiungi informazione</button>
+      <button class="mini-btn edit" data-act="editnote" data-hid="${h.id}">✎ Modifica dati</button>
+      <button class="mini-btn sold" data-act="sold" data-hid="${h.id}" title="${h.venduto?'Riattiva':'Segna come ✓'}">${h.venduto?'↩︎':'✓'}</button>
+      <button class="mini-btn del" data-act="del" data-hid="${h.id}">🗑 Elimina</button>
+    </div>
+    <div class="cites-summary-wrap" id="citessum-${cssEscape(h.id)}" style="display:none;padding:0 16px 14px;"></div>
+  </div>`;
+}
+
+function renderCitesSummary(c){
+  const rows = [
+    ['Microchip', c.microchip],
+    ['Taglia', c.taglia==='piccola'?'Piccola':c.taglia==='media'?'Media':c.taglia==='grande'?'Grande':c.taglia==='gigante'?'Gigante':''],
+    ['Livrea / colorazione', c.mantello],['Segni particolari', c.segniParticolari],
+    ['Sterilizzato / Castrato', c.sterilizzato?'Sì':'No']
+  ].filter(([k,v])=>v);
+  const tree = [
+    ['Nonno paterno', c.nonnoPaterno],['Nonna paterna', c.nonnaPaterna],
+    ['Nonno materno', c.nonnoMaterno],['Nonna materna', c.nonnaMaterna],
+    ['Padre', c.padre],['Madre', c.madre]
+  ].filter(([k,v])=>v);
+  let html = `<div class="cites-summary" style="background:var(--indigo-05);border-radius:12px;padding:12px 14px;">`;
+  html += rows.length
+    ? `<h4>Dati fisici</h4><ul style="margin:0 0 10px;padding-left:18px;font-size:.85rem;">${rows.map(([k,v])=>`<li><b>${k}:</b> ${v}</li>`).join("")}</ul>`
+    : "";
+  html += tree.length
+    ? `<h4>Albero genealogico</h4><ul style="margin:0;padding-left:18px;font-size:.85rem;">${tree.map(([k,v])=>`<li><b>${k}:</b> ${v}</li>`).join("")}</ul>`
+    : "";
+  html += `</div>`;
+  return html;
+}
+
+function attachHistoryHandlers(){
+  document.querySelectorAll('[data-act="togglefolder"]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const id = parseInt(b.dataset.hid);
+      if(openFolders.has(id)) openFolders.delete(id); else openFolders.add(id);
+      renderHistory();
+    });
+  });
+  document.querySelectorAll('[data-act="addphoto"]').forEach(b=>{
+    b.addEventListener('click', (ev)=>{
+      ev.stopPropagation(); // non deve aprire/chiudere la cartella, solo aprire la galleria
+      const input = document.getElementById('folderPhotoInput');
+      input.dataset.hid = b.dataset.hid;
+      input.value = ""; // permette di ricaricare la stessa immagine se serve
+      input.click();
+    });
+  });
+  document.querySelectorAll('[data-act="addinfo"]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const id = parseInt(b.dataset.hid);
+      const rec = state.history.find(h=>h.id===id);
+      showFormModal(`<p><b>➕ Aggiungi informazione</b></p>
+        <div class="grp"><label>Nome caratteristica</label><input type="text" id="mf_infolabel" placeholder="es. Colore piumaggio"></div>
+        <div class="grp"><label>Valore</label><input type="text" id="mf_infovalue" placeholder="es. Verde brillante"></div>`,
+        ()=>{
+          const label = document.getElementById('mf_infolabel').value.trim();
+          const value = document.getElementById('mf_infovalue').value.trim();
+          if(!label || !value){ showToast("Inserisci nome e valore della caratteristica."); return false; }
+          if(!rec.extraInfo) rec.extraInfo = [];
+          rec.extraInfo.push({label, value});
+          renderHistory(); saveState();
+          showToast("Informazione aggiunta.");
+        });
+    });
+  });
+  document.querySelectorAll('[data-act="delinfo"]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const id = parseInt(b.dataset.hid);
+      const idx = parseInt(b.dataset.idx);
+      const rec = state.history.find(h=>h.id===id);
+      if(rec && rec.extraInfo) rec.extraInfo.splice(idx,1);
+      renderHistory(); saveState();
+    });
+  });
+  document.querySelectorAll('[data-act="del"]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      showConfirm("Eliminare questo esemplare dallo storico?", ()=>{
+        const id = parseInt(b.dataset.hid);
+        state.history = state.history.filter(h=>h.id!==id);
+        removeBirthday('hist-'+id);
+        renderHistory();
+        saveState();
+        showToast("Esemplare eliminato.");
+      });
+    });
+  });
+  document.querySelectorAll('[data-act="sold"]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const id = parseInt(b.dataset.hid);
+      const rec = state.history.find(h=>h.id===id);
+      if(rec) rec.venduto = !rec.venduto;
+      renderHistory();
+      saveState();
+    });
+  });
+  document.querySelectorAll('[data-act="cites"]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const id = parseInt(b.dataset.hid);
+      const rec = state.history.find(h=>h.id===id);
+      const wrap = document.getElementById('citessum-'+cssEscape(id));
+      if(wrap.style.display==='none'){
+        wrap.innerHTML = renderCitesSummary(rec.cites);
+        wrap.style.display='block';
+        b.textContent = '🩺 Nascondi dati fisici';
+      } else {
+        wrap.style.display='none';
+        b.textContent = '🩺 Dati fisici';
+      }
+    });
+  });
+  document.querySelectorAll('[data-act="addpeso"]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const id = parseInt(b.dataset.hid);
+      const rec = state.history.find(h=>h.id===id);
+      showFormModal(`<p><b>⚖️ Aggiungi peso</b></p>
+        <div class="grp"><label>Nuovo peso (g)</label><input type="number" step="0.1" id="mf_peso" placeholder="es. 45.5"></div>`,
+        ()=>{
+          const v = document.getElementById('mf_peso').value;
+          if(!v || isNaN(parseFloat(v))){ showToast("Inserisci un peso valido."); return false; }
+          rec.pesoLog.push({value:v, ts:Date.now()});
+          renderHistory(); saveState();
+          showToast("Peso aggiornato.");
+        });
+    });
+  });
+  document.querySelectorAll('[data-act="addpasto"]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const id = parseInt(b.dataset.hid);
+      const rec = state.history.find(h=>h.id===id);
+      const now = new Date();
+      const defTime = now.toTimeString().slice(0,5);
+      const defDate = now.toLocaleDateString('it-IT');
+      showFormModal(`<p><b>🍽️ Aggiungi pasto</b></p>
+        <div class="grp"><label>Temperatura cibo (°C) — facoltativo</label><input type="number" step="0.1" id="mf_temp" placeholder="es. 39"></div>
+        <div class="grp"><label>Quantità (ml)</label><input type="number" step="0.1" id="mf_ml" placeholder="es. 2.5"></div>
+        <div class="grp"><label>Orario</label><input type="time" id="mf_orario" value="${defTime}"></div>`,
+        ()=>{
+          const ml = document.getElementById('mf_ml').value;
+          const orario = document.getElementById('mf_orario').value;
+          if(!ml || isNaN(parseFloat(ml))){ showToast("Inserisci una quantità in ml valida."); return false; }
+          if(!orario){ showToast("Inserisci un orario."); return false; }
+          rec.pastiLog.push({
+            ml, orario,
+            temp: document.getElementById('mf_temp').value || "",
+            date: defDate
+          });
+          renderHistory(); saveState();
+          showToast("Pasto aggiunto.");
+        });
+    });
+  });
+  document.querySelectorAll('[data-act="editnote"]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const id = parseInt(b.dataset.hid);
+      const rec = state.history.find(h=>h.id===id);
+      showFormModal(`<p><b>✎ Modifica dati</b></p>
+        <div class="grp"><label>Nome</label><input type="text" id="mf_nome" placeholder="es. Rex" value="${rec.nome || rec.label || ''}"></div>
+        <div class="grp"${FIXED_TIPO ? ' style="display:none"' : ''}><label>Tipo</label>
+          <select id="mf_tipo">
+            <option value="adulto" ${rec.tipo==='adulto'?'selected':''}>Insetto / aracnide</option>
+            <option value="pullo" ${rec.tipo==='pullo'?'selected':''}>Crostaceo / mollusco</option>
+          </select>
+        </div>
+        <div class="grp"><label>Razza/Specie</label><input type="text" id="mf_species" placeholder="es. Pitone Reale" value="${rec.species||''}"></div>
+        <div class="grp"><label>Data di nascita</label><input type="date" id="mf_dataNascita" value="${rec.dataNascita||''}"></div>
+        <div class="grp"><label>Genere</label>
+          <select id="mf_genere">
+            <option value="" ${rec.genere?'':'selected'}>Non specificato</option>
+            <option value="maschio" ${rec.genere==='maschio'?'selected':''}>Maschio</option>
+            <option value="femmina" ${rec.genere==='femmina'?'selected':''}>Femmina</option>
+          </select>
+        </div>
+        <div class="grp"><label>Note (salute / comportamento)</label><input type="text" id="mf_note" value="${rec.note||''}"></div>`,
+        ()=>{
+          const nome = document.getElementById('mf_nome').value.trim();
+          const species = document.getElementById('mf_species').value.trim();
+          if(!species){ showToast("Inserisci la razza/specie."); return false; }
+          rec.nome = nome;
+          rec.label = nome ? nome : rec.label;
+          rec.tipo = document.getElementById('mf_tipo').value;
+          rec.species = species;
+          rec.dataNascita = document.getElementById('mf_dataNascita').value || "";
+          rec.genere = document.getElementById('mf_genere').value || "";
+          rec.note = document.getElementById('mf_note').value;
+          if(rec.dataNascita){
+            setBirthday('hist-'+rec.id, rec.dataNascita, rec.label, rec.species);
+          } else {
+            removeBirthday('hist-'+rec.id);
+          }
+          renderHistory(); saveState();
+          showToast("Dati aggiornati.");
+        });
+    });
+  });
+}
+
+/* ==========================================================================
+   CALENDARIO MENSILE - visite, medicinali (con dosaggio) e note per giorno
+   Dati salvati in localStorage, indicizzati per data (YYYY-MM-DD).
+   ========================================================================== */
+let calendarData = JSON.parse(localStorage.getItem('birdline_calendar_data_invertebrati') || '{}');
+let calCurrentDate = new Date();
+let calSelectedDateKey = null;
+
+/* =======================================================================
+   COMPLEANNI (data di nascita) - segnati automaticamente sul calendario
+   ogni anno, indipendentemente dall'anno corrente (chiave MM-DD).
+   ======================================================================= */
+let birthdaysData = JSON.parse(localStorage.getItem('birdline_birthdays_v1_invertebrati') || '{}');
+
+function saveBirthdaysData(){
+  try{ localStorage.setItem('birdline_birthdays_v1_invertebrati', JSON.stringify(birthdaysData)); }
+  catch(e){ console.error("Impossibile salvare i compleanni:", e); }
+}
+function monthDayKey(dateStr){
+  const parts = String(dateStr||"").split('-');
+  if(parts.length<3) return null;
+  return `${parts[1]}-${parts[2]}`;
+}
+function removeBirthday(sourceId){
+  let changed = false;
+  Object.keys(birthdaysData).forEach(k=>{
+    const before = birthdaysData[k].length;
+    birthdaysData[k] = birthdaysData[k].filter(b=>b.id!==sourceId);
+    if(birthdaysData[k].length!==before) changed = true;
+    if(birthdaysData[k].length===0) delete birthdaysData[k];
+  });
+  if(changed) saveBirthdaysData();
+}
+function setBirthday(sourceId, dateStr, name, species){
+  removeBirthday(sourceId);
+  const md = monthDayKey(dateStr);
+  if(!md) return;
+  if(!birthdaysData[md]) birthdaysData[md] = [];
+  birthdaysData[md].push({id:sourceId, name: name||'Esemplare', species: species||''});
+  saveBirthdaysData();
+}
+function getBirthdaysForMonthDay(md){ return birthdaysData[md] || []; }
+function clearAllBirthdays(){ birthdaysData = {}; saveBirthdaysData(); }
+function syncBirthdayForSource(sourceId, item){
+  if(item.dataNascita){
+    setBirthday(sourceId, item.dataNascita, item.nome || item.species || 'Esemplare', item.species || '');
+  } else {
+    removeBirthday(sourceId);
+  }
+}
+
+const ITALIAN_MONTHS = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+const ITALIAN_WEEKDAYS_FULL = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+
+function saveCalendarData() {
+  localStorage.setItem('birdline_calendar_data_invertebrati', JSON.stringify(calendarData));
+}
+
+function calDateKey(year, monthIndex, day) {
+  return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/* =======================================================================
+   PROMEMORIA CALENDARIO (notifica per trattamenti/note del giorno)
+   Controlla se ci sono trattamenti da fare o note per la data odierna e,
+   se non è già stato notificato oggi, mostra un'unica notifica riassuntiva.
+   ======================================================================= */
+const CAL_NOTIFIED_KEY = 'birdline_notified_dates_invertebrati';
+
+async function checkCalendarRemindersToday(){
+  const now = new Date();
+  const todayKey = calDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+  const data = calendarData[todayKey];
+  if(!data) return;
+
+  const pendingTreatments = (data.treatments||[]).filter(t=>!t.checked);
+  const notesCount = (data.notes||[]).length;
+  if(pendingTreatments.length===0 && notesCount===0) return;
+
+  let notifiedDates = [];
+  try{ notifiedDates = JSON.parse(localStorage.getItem(CAL_NOTIFIED_KEY)||'[]'); }catch(e){}
+  if(notifiedDates.includes(todayKey)) return; // già notificato oggi, evita di ripetere
+
+  const parts = [];
+  if(pendingTreatments.length) parts.push(`${pendingTreatments.length} trattamento${pendingTreatments.length>1?'i':'o'} da fare`);
+  if(notesCount) parts.push(`${notesCount} nota${notesCount>1?'e':''} in calendario`);
+  const title = "BirdLine 📅 Promemoria di oggi";
+  const body = parts.join(' · ');
+
+  const granted = await ensureNotifPermission();
+  if(!granted) return; // niente permesso: non forziamo altro, l'utente lo vedrà comunque aprendo il calendario
+
+  try{
+    let shown = false;
+    if('serviceWorker' in navigator){
+      try{
+        const reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((_,rej)=>setTimeout(()=>rej(new Error('sw-timeout')), 1500))
+        ]);
+        if(reg && reg.showNotification){
+          await reg.showNotification(title, {body, icon:APP_ICON_DATA_URI, vibrate:[200,100,200]});
+          shown = true;
+        }
+      }catch(swErr){ /* fallback sotto */ }
+    }
+    if(!shown && 'Notification' in window && Notification.permission==='granted'){
+      new Notification(title, {body, icon:APP_ICON_DATA_URI});
+    }
+  }catch(err){ console.error("Notifica calendario non disponibile:", err); }
+
+  notifiedDates.push(todayKey);
+  notifiedDates = notifiedDates.slice(-30); // tiene solo l'ultimo mese, la lista non cresce all'infinito
+  try{ localStorage.setItem(CAL_NOTIFIED_KEY, JSON.stringify(notifiedDates)); }catch(e){}
+}
+
+function calendarChangeMonth(delta) {
+  calCurrentDate.setMonth(calCurrentDate.getMonth() + delta);
+  renderCalendarGrid();
+}
+
+function calendarGoToday() {
+  calCurrentDate = new Date();
+  renderCalendarGrid();
+}
+
+function renderCalendarGrid() {
+  const grid = document.getElementById('calendarGrid');
+  const label = document.getElementById('calMonthLabel');
+  if (!grid || !label) return;
+
+  const year = calCurrentDate.getFullYear();
+  const month = calCurrentDate.getMonth();
+  label.textContent = `${ITALIAN_MONTHS[month]} ${year}`;
+
+  const firstDay = new Date(year, month, 1);
+  let startOffset = firstDay.getDay() - 1; // Lunedì come primo giorno
+  if (startOffset < 0) startOffset = 6;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const now = new Date();
+  const todayKey = calDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+  let html = '';
+  for (let i = 0; i < startOffset; i++) {
+    html += `<div class="cal-day empty"></div>`;
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = calDateKey(year, month, d);
+    const dayData = calendarData[key];
+    const isToday = key === todayKey;
+    let hasItems = false, hasPending = false, hasDone = false, hasNotes = false;
+
+    if (dayData) {
+      if (dayData.treatments && dayData.treatments.length) {
+        hasItems = true;
+        hasPending = dayData.treatments.some(t => !t.checked);
+        hasDone = dayData.treatments.some(t => t.checked);
+      }
+      if (dayData.notes && dayData.notes.length) {
+        hasItems = true;
+        hasNotes = true;
+      }
+    }
+
+    const hasBirthday = getBirthdaysForMonthDay(key.slice(5)).length > 0;
+    if (hasBirthday) hasItems = true;
+
+    html += `<div class="cal-day ${isToday ? 'today' : ''} ${hasItems ? 'has-items' : ''}" onclick="openDayModal('${key}')">
+      <span>${d}</span>
+      <div class="cal-day-dots">
+        ${hasBirthday ? '<span class="cal-bday-emoji">🎂</span>' : ''}
+        ${hasPending ? '<i class="cal-dot pending"></i>' : ''}
+        ${hasDone ? '<i class="cal-dot done"></i>' : ''}
+        ${hasNotes ? '<i class="cal-dot note"></i>' : ''}
+      </div>
+    </div>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+function openDayModal(key) {
+  calSelectedDateKey = key;
+  const [y, m, d] = key.split('-').map(Number);
+  const dateObj = new Date(y, m - 1, d);
+
+  document.getElementById('dayModalTitle').textContent = `${ITALIAN_WEEKDAYS_FULL[dateObj.getDay()]} ${d} ${ITALIAN_MONTHS[m - 1]} ${y}`;
+  document.getElementById('dayTreatName').value = '';
+  document.getElementById('dayTreatDosage').value = '';
+  document.getElementById('dayTreatRepeatCheck').checked = false;
+  document.getElementById('dayTreatRepeatDays').value = '1';
+  document.getElementById('dayTreatRepeatDays').disabled = true;
+  document.getElementById('dayTreatRepeatUnit').value = 'day';
+  document.getElementById('dayTreatRepeatUnit').disabled = true;
+  document.getElementById('dayNoteText').value = '';
+
+  renderDayModalContent();
+  document.getElementById('dayModalOverlay').classList.add('open');
+}
+
+function closeDayModal() {
+  document.getElementById('dayModalOverlay').classList.remove('open');
+  calSelectedDateKey = null;
+  renderCalendarGrid();
+}
+
+function renderDayModalContent() {
+  if (!calSelectedDateKey) return;
+  const data = calendarData[calSelectedDateKey] || { treatments: [], notes: [] };
+
+  const bdays = getBirthdaysForMonthDay(calSelectedDateKey.slice(5));
+  const bSection = document.getElementById('dayBirthdaySection');
+  const bList = document.getElementById('dayBirthdaysList');
+  if (bdays.length) {
+    bSection.style.display = 'block';
+    bList.innerHTML = bdays.map(b => `
+      <div class="day-item">
+        <span>🎂 <strong>${b.name}</strong>${b.species ? ` <span style="color:#888;font-size:11px;">(${b.species})</span>` : ''}</span>
+      </div>
+    `).join('');
+  } else {
+    bSection.style.display = 'none';
+    bList.innerHTML = '';
+  }
+
+  const treatContainer = document.getElementById('dayTreatmentsList');
+  if (!data.treatments || data.treatments.length === 0) {
+    treatContainer.innerHTML = `<p style="color:#888;font-size:12px;margin:0 0 4px;">Nessuna visita o medicinale per questo giorno.</p>`;
+  } else {
+    treatContainer.innerHTML = data.treatments.map(t => `
+      <div class="day-item ${t.checked ? 'done' : ''}">
+        <label>
+          <input type="checkbox" ${t.checked ? 'checked' : ''} onchange="toggleDayTreatment('${t.id}')">
+          <span><strong>${t.name}</strong>${t.dosage ? ` <span style="color:#888;font-size:11px;">(${t.dosage})</span>` : ''}</span>
+        </label>
+        <button type="button" class="del-btn" onclick="deleteDayTreatment('${t.id}')">Elimina</button>
+      </div>
+    `).join('');
+  }
+
+  const noteContainer = document.getElementById('dayNotesList');
+  if (!data.notes || data.notes.length === 0) {
+    noteContainer.innerHTML = `<p style="color:#888;font-size:12px;margin:0;">Nessuna nota per questo giorno.</p>`;
+  } else {
+    noteContainer.innerHTML = data.notes.map(n => `
+      <div class="day-note-item">
+        <div class="note-top">
+          <small>${n.time}</small>
+          <button type="button" class="del-btn" onclick="deleteDayNote('${n.id}')">Elimina</button>
+        </div>
+        <p style="margin:0;font-size:13px;white-space:pre-wrap;">${n.text}</p>
+      </div>
+    `).join('');
+  }
+}
+
+function addDayTreatment() {
+  if (!calSelectedDateKey) return;
+  const name = document.getElementById('dayTreatName').value.trim();
+  const dosage = document.getElementById('dayTreatDosage').value.trim();
+  const repeat = document.getElementById('dayTreatRepeatCheck').checked;
+  const count = repeat ? (parseInt(document.getElementById('dayTreatRepeatDays').value) || 1) : 1;
+  const unit = repeat ? document.getElementById('dayTreatRepeatUnit').value : 'day';
+
+  if (!name) {
+    if (typeof showToast === 'function') showToast("Inserisci un nome valido.");
+    return;
+  }
+
+  const groupId = Date.now();
+  const [y, m, d] = calSelectedDateKey.split('-').map(Number);
+  const baseDate = new Date(y, m - 1, d);
+
+  for (let i = 0; i < count; i++) {
+    const dt = new Date(baseDate);
+    if (unit === 'week') dt.setDate(dt.getDate() + i * 7);
+    else if (unit === 'month') dt.setMonth(dt.getMonth() + i);
+    else if (unit === 'year') dt.setFullYear(dt.getFullYear() + i);
+    else dt.setDate(dt.getDate() + i); // 'day': giorni consecutivi
+    const key = calDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    if (!calendarData[key]) calendarData[key] = { treatments: [], notes: [] };
+    calendarData[key].treatments.push({
+      id: `${groupId}-${i}`,
+      groupId,
+      name,
+      dosage,
+      checked: false
+    });
+  }
+
+  saveCalendarData();
+  document.getElementById('dayTreatName').value = '';
+  document.getElementById('dayTreatDosage').value = '';
+  document.getElementById('dayTreatRepeatCheck').checked = false;
+  document.getElementById('dayTreatRepeatDays').value = '1';
+  document.getElementById('dayTreatRepeatDays').disabled = true;
+  document.getElementById('dayTreatRepeatUnit').value = 'day';
+  document.getElementById('dayTreatRepeatUnit').disabled = true;
+  renderDayModalContent();
+
+  if (typeof showToast === 'function') {
+    const unitLabel = { day:'giorni', week:'settimane', month:'mesi', year:'anni' }[unit];
+    showToast(count > 1 ? `Trattamento aggiunto, ripetuto per ${count} ${unitLabel}.` : "Trattamento aggiunto.");
+  }
+}
+
+function toggleDayTreatment(id) {
+  const data = calendarData[calSelectedDateKey];
+  if (!data) return;
+  const t = data.treatments.find(t => t.id === id);
+  if (t) {
+    t.checked = !t.checked;
+    saveCalendarData();
+    renderDayModalContent();
+  }
+}
+
+function deleteDayTreatment(id) {
+  const data = calendarData[calSelectedDateKey];
+  if (!data) return;
+  data.treatments = data.treatments.filter(t => t.id !== id);
+  saveCalendarData();
+  renderDayModalContent();
+}
+
+function addDayNote() {
+  if (!calSelectedDateKey) return;
+  const text = document.getElementById('dayNoteText').value.trim();
+  if (!text) return;
+
+  if (!calendarData[calSelectedDateKey]) calendarData[calSelectedDateKey] = { treatments: [], notes: [] };
+  calendarData[calSelectedDateKey].notes.unshift({
+    id: String(Date.now()), // deve essere stringa: il pulsante Elimina passa l'id come stringa (onclick="...('${n.id}')"), altrimenti il confronto n.id !== id fallisce sempre (numero vs stringa) e la nota non viene mai rimossa
+    text,
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  });
+
+  saveCalendarData();
+  document.getElementById('dayNoteText').value = '';
+  renderDayModalContent();
+  if (typeof showToast === 'function') showToast("Nota aggiunta.");
+}
+
+function deleteDayNote(id) {
+  const data = calendarData[calSelectedDateKey];
+  if (!data) return;
+  data.notes = data.notes.filter(n => n.id !== id);
+  saveCalendarData();
+  renderDayModalContent();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  /* registra il service worker: abilita notifiche affidabili anche ad app in background */
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(err => {
+      console.error("Registrazione service worker non riuscita:", err);
+    });
+  }
+
+  /* init: prima ripristina i dati salvati in locale su questo dispositivo */
+  loadState();
+  renderInfoBar();
+
+  /* poi, se l'utente risulta già loggato (sessione persistita), prova a recuperare
+     eventuali dati più recenti salvati sul cloud */
+  if (typeof loadStateFromCloud === 'function') loadStateFromCloud();
+
+  /* poi renderizza il calendario */
+  renderCalendarGrid();
+
+  const repeatCheck = document.getElementById('dayTreatRepeatCheck');
+  if (repeatCheck) {
+    repeatCheck.addEventListener('change', function () {
+      document.getElementById('dayTreatRepeatDays').disabled = !this.checked;
+      document.getElementById('dayTreatRepeatUnit').disabled = !this.checked;
+    });
+  }
+
+  const folderPhotoInput = document.getElementById('folderPhotoInput');
+  if (folderPhotoInput) {
+    folderPhotoInput.addEventListener('change', (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      const id = parseInt(folderPhotoInput.dataset.hid);
+      if (!file || !id) return;
+      if (!file.type.startsWith('image/')) { showToast("Seleziona un file immagine valido."); return; }
+      compressImageFile(file, 480, 0.72).then(dataUrl => {
+        const rec = state.history.find(h => h.id === id);
+        if (!rec) return;
+        rec.photo = dataUrl;
+        renderHistory();
+        saveState();
+        showToast("Foto aggiunta.");
+      }).catch(() => {
+        showToast("Impossibile caricare l'immagine.");
+      });
+    });
+  }
+
+  initPromoPopups();
+
+  /* controlla subito i promemoria di oggi, poi quando l'app torna visibile,
+     poi periodicamente (nel caso l'app resti aperta oltre la mezzanotte) */
+  checkCalendarRemindersToday();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkCalendarRemindersToday();
+  });
+  setInterval(checkCalendarRemindersToday, 15 * 60000);
+});
+
+/* ridimensiona e comprime l'immagine scelta dalla galleria prima di salvarla (evita di riempire lo storage locale) */
+function compressImageFile(file, maxSize, quality){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Lettura file fallita"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Immagine non valida"));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > height && width > maxSize) { height = Math.round(height * (maxSize / width)); width = maxSize; }
+        else if (height > maxSize) { width = Math.round(width * (maxSize / height)); height = maxSize; }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* =======================================================================
+   POP-UP CONSIGLIO PRODOTTO - La Voliera di Barbiani (lavolieradibarbiani.it)
+   Prodotti reali delle categorie "rettili" e "conigli nani e roditori" del negozio.
+   Ciclo continuo: visibile per 1 minuto, nascosto per 30 secondi, poi passa al prodotto successivo.
+   ======================================================================= */
+const PROMO_PRODUCTS = [
+  { name: "CAMOLE DELLA FARINA (400 g) — mangime vivo per rettili insettivori", price: "6,50", oldPrice: "9,00", url: "https://lavolieradibarbiani.it/prodotto/camole-della-farina-400-g-cod-6862-4/" },
+  { name: "Alimenti e accessori per teche e terrari: scopri il negozio", price: null, oldPrice: null, url: "https://lavolieradibarbiani.it/" }
+];
+let promoIndex = 0;
+let promoCycleTimer = null;
+const PROMO_VISIBLE_MS = 60000; // 1 minuto visibile
+const PROMO_HIDDEN_MS = 30000;  // 30 secondi nascosto
+
+function showPromoPopup(){
+  const popup = document.getElementById('promoPopup');
+  if(!popup) return;
+  const p = PROMO_PRODUCTS[promoIndex % PROMO_PRODUCTS.length];
+  promoIndex++;
+  document.getElementById('promoPopupName').textContent = p.name;
+  document.getElementById('promoPopupPrice').innerHTML = p.price
+    ? `${p.oldPrice ? `<span class="old">€${p.oldPrice}</span>` : ''}<span class="now">€${p.price}</span>`
+    : `<span style="color:var(--text-light);">Scopri l'offerta</span>`;
+  document.getElementById('promoPopupLink').href = p.url;
+  popup.classList.add('show');
+}
+
+function hidePromoPopup(){
+  const popup = document.getElementById('promoPopup');
+  if(popup) popup.classList.remove('show');
+}
+
+/* ciclo continuo: mostra un prodotto per 1 minuto, lo nasconde per 30 secondi, poi passa al successivo */
+function promoCycleStep(showing){
+  if(showing){
+    showPromoPopup();
+    promoCycleTimer = setTimeout(()=> promoCycleStep(false), PROMO_VISIBLE_MS);
+  } else {
+    hidePromoPopup();
+    promoCycleTimer = setTimeout(()=> promoCycleStep(true), PROMO_HIDDEN_MS);
+  }
+}
+
+function initPromoPopups(){
+  const closeBtn = document.getElementById('promoPopupClose');
+  if(closeBtn){
+    closeBtn.addEventListener('click', ()=>{
+      /* chiusura manuale: nasconde e riparte dal ciclo di attesa, senza accorciare gli intervalli previsti */
+      hidePromoPopup();
+      clearTimeout(promoCycleTimer);
+      promoCycleTimer = setTimeout(()=> promoCycleStep(true), PROMO_HIDDEN_MS);
+    });
+  }
+  promoCycleStep(true); // parte subito con il primo prodotto, poi segue il ciclo 1 min visibile / 30s nascosto
+}
+
+/* nasconde la splash screen d'entrata dopo un breve istante */
+window.addEventListener('load', ()=>{
+  setTimeout(()=>{
+    const splash = document.getElementById('splashScreen');
+    if(splash) splash.classList.add('hide');
+  }, 1200);
+});
+
+/* =======================================================================
+   SINCRONIZZAZIONE CLOUD (Supabase)
+   ======================================================================= */
+
+const CLOUD_APP_KEY = 'invertebrati'; // sezione di questa app nel cloud
+let cloudSaveTimer = null;
+let cloudSaveInFlight = false;
+let cloudSavePending = false;
+
+/* Richiama saveStateToCloud() con un piccolo debounce (900ms), così le modifiche
+   rapide e consecutive (es. digitazione) non generano una richiesta di rete ciascuna. */
+function scheduleSaveStateToCloud(){
+  if (typeof supabase === 'undefined' || !supabase) return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(() => { saveStateToCloud(); }, 900);
+}
+
+async function saveStateToCloud() {
+    if (typeof supabase === 'undefined' || !supabase) return;
+    if (cloudSaveInFlight) { cloudSavePending = true; return; }
+
+    const { data: { user } = {} } = await supabase.auth.getUser();
+    if (!user) {
+        // Se l'utente non è loggato, salva solo localmente (già fatto da saveState)
+        return;
+    }
+
+    cloudSaveInFlight = true;
+    try {
+        // Salva l'intero stato dell'app nella tabella Supabase 'user_data'
+        // Tutte e tre le app usano la stessa riga di 'user_data' (una per utente):
+        // ogni app salva solo nella propria sezione, così non cancella i dati delle altre.
+        const { data: esistente } = await supabase
+            .from('user_data')
+            .select('content')
+            .eq('user_id', user.id)
+            .maybeSingle();
+        let tutto = (esistente && esistente.content && esistente.content.__multiApp)
+            ? esistente.content
+            : { __multiApp: true };
+        if (esistente && esistente.content && !esistente.content.__multiApp) {
+            tutto.__legacy = esistente.content; // vecchio formato: lo conservo senza perderlo
+        }
+        tutto[CLOUD_APP_KEY] = buildStatePayload();
+
+        const { error } = await supabase
+            .from('user_data')
+            .upsert({
+                user_id: user.id,
+                content: tutto,
+                updated_at: new Date()
+            }, { onConflict: 'user_id' });
+
+        if (error) {
+            console.error('Errore durante il salvataggio sul cloud:', error.message);
+        }
+    } finally {
+        cloudSaveInFlight = false;
+        if (cloudSavePending) {
+            cloudSavePending = false;
+            scheduleSaveStateToCloud();
+        }
+    }
+}
+
+let cloudLoadInFlight = false;
+
+/* Recupera lo stato salvato sul cloud per l'utente loggato e lo applica localmente.
+   Se in locale sono già presenti dei dati, chiede conferma prima di sovrascriverli. */
+async function loadStateFromCloud(){
+    if (typeof supabase === 'undefined' || !supabase) return;
+    if (cloudLoadInFlight) return; // evita richieste doppie/sovrapposte
+    const { data: { user } = {} } = await supabase.auth.getUser();
+    if (!user) return;
+
+    cloudLoadInFlight = true;
+    let result;
+    try{
+        result = await supabase
+            .from('user_data')
+            .select('content, updated_at')
+            .eq('user_id', user.id)
+            .maybeSingle();
+    }catch(e){
+        console.error('Errore durante il recupero dei dati dal cloud:', e);
+        return;
+    }finally{
+        cloudLoadInFlight = false;
+    }
+    const { data, error } = result || {};
+    if (error) {
+        console.error('Errore durante il recupero dei dati dal cloud:', error.message);
+        return;
+    }
+    if (!data || !data.content) return; // nessun dato ancora salvato sul cloud per questo utente
+
+    // prendo solo la sezione di questa app
+    const cloudContent = data.content.__multiApp ? (data.content[CLOUD_APP_KEY] || (window.BL_MIGRATE ? window.BL_MIGRATE.fromCloud(data.content) : null)) : null;
+    if (!cloudContent) return;
+    const hasLocalData = !!(state.selectedSpecies || (state.history && state.history.length) || (state.entities && state.entities.length));
+
+    function applyCloud(){
+        applyStatePayload(cloudContent);
+        saveState(); // riallinea anche il localStorage di questo dispositivo ai dati appena scaricati
+        if (typeof showToast === 'function') showToast('Dati ripristinati dal cloud.');
+    }
+
+    if (hasLocalData) {
+        if (typeof showConfirm === 'function') {
+            showConfirm(
+                'Sono stati trovati dati salvati sul cloud per questo account. Vuoi caricarli su questo dispositivo? I dati locali non salvati verranno sostituiti.',
+                applyCloud
+            );
+        } else {
+            applyCloud();
+        }
+    } else {
+        applyCloud();
+    }
+}
+
+/* =======================================================================
+   PANNELLO IMPOSTAZIONI (rotellina in alto a destra)
+   ======================================================================= */
+
+/* piccola funzione di sicurezza per non rompere l'HTML col contenuto dei file */
+function escapeHtml(str){
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/* documenti/txt forniti dall'utente: aggiungere qui altre voci { title, content } quando servono */
+const SETTINGS_DOCS = [
+  {
+    title: "Istruzioni",
+    content: `1. Funzionalità Principali
+Dashboard e Info Bar: Una barra informativa iniziale permette di visualizzare rapidamente lo stato generale dell'allevamento, caricando e ripristinando i dati salvati.
+
+Gestione del Calendario (Calendar Grid): Il cuore dell'applicazione è basato su una griglia di calendario interattiva che mostra la programmazione giornaliera e lo storico delle attività di allevamento.
+
+Trattamenti e Ripetizioni: È possibile impostare promemoria e trattamenti specifici per i volatili, con la facoltà di configurare la ripetizione automatica degli stessi inserendo gli intervalli di giorni desiderati (dayTreatRepeatCheck e dayTreatRepeatDays).
+
+Dettagli Giornalieri (Day Modal): Cliccando su un giorno specifico si apre un pannello modale (renderDayModalContent) che consente di registrare o consultare i dati puntuali relativi all'alimentazione, alle somministrazioni e alla salute dei nidiacei.
+
+Sincronizzazione Cloud e Locale: L'applicazione supporta il salvataggio dei dati in locale sul dispositivo e, se l'utente effettua il login tramite Supabase (saveStateToCloud), sincronizza l'intero stato dell'allevamento in remoto associandolo all'utente autenticato.
+
+2. Flusso di Utilizzo (Come Funziona)
+Avvio e Caricamento:
+
+All'apertura dell'app viene mostrata una splash screen iniziale.
+
+Subito dopo, lo script carica lo stato salvato in precedenza (loadState), inizializza la barra informativa e renderizza la griglia del calendario principale.
+
+Pianificazione Giornaliera:
+
+L'utente interagisce con i giorni del calendario per pianificare i pasti, le imbeccate o le cure mediche.
+
+Se un trattamento deve essere ripetuto nel tempo, l'utente attiva l'apposita spunta di ripetizione, che sblocca il campo numerico per definire la cadenza dei giorni.
+
+Salvataggio dei Dati:
+
+Ogni modifica o inserimento viene memorizzato nello stato dell'applicazione.
+
+Se l'utente è autenticato tramite il sistema di cloud (Supabase), i dati vengono salvati in modo sicuro nella tabella remota dedicata (user_data), associati al proprio ID utente univoco.`
+  }
+];
+
+function renderSettingsFiles(){
+  const wrap = document.getElementById('settingsFilesList');
+  if(!wrap) return;
+  if(!SETTINGS_DOCS.length){
+    wrap.innerHTML = `<p style="color:#888;font-size:12px;margin:0;">Nessun documento disponibile.</p>`;
+    return;
+  }
+  wrap.innerHTML = SETTINGS_DOCS.map((doc, idx) => `
+    <div class="settings-doc">
+      <button type="button" class="settings-doc-toggle" onclick="toggleSettingsDoc(${idx})">📄 ${escapeHtml(doc.title)}</button>
+      <div class="settings-doc-content" id="settingsDocContent${idx}" style="display:none;">${escapeHtml(doc.content)}</div>
+    </div>
+  `).join('');
+}
+
+function toggleSettingsDoc(idx){
+  const el = document.getElementById('settingsDocContent'+idx);
+  if(el) el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+}
+
+function openSettingsModal(){
+  const emailEl = document.getElementById('settingsUserEmail');
+  const noteEl = document.getElementById('settingsAuthNote');
+  const loggedIn = !!(typeof window.currentUserEmail !== 'undefined' && window.currentUserEmail);
+  if(emailEl) emailEl.textContent = loggedIn ? window.currentUserEmail : '—';
+  if(noteEl) noteEl.style.display = loggedIn ? 'none' : 'block';
+  renderSettingsFiles();
+  const overlay = document.getElementById('settingsModalOverlay');
+  if(overlay) overlay.classList.add('open');
+}
+
+function closeSettingsModal(){
+  const overlay = document.getElementById('settingsModalOverlay');
+  if(overlay) overlay.classList.remove('open');
+}
+</script>
+<script src="config.js"></script>
+<script src="app-common.js"></script>
+<script src="paco.js" defer></script>
+</body>
+</html>
